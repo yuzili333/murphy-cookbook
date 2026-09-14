@@ -106,6 +106,34 @@ final class MurphyCookbookUITests: XCTestCase {
     XCTAssertTrue(allElements["recipe-ui-demo-recipe"].exists)
   }
 
+  func testConversationSupportsTouchDragScrolling() {
+    let app = makeApp(demo: true)
+    XCUIDevice.shared.orientation = .portrait
+    app.launch()
+
+    let chat = app.otherElements["chat-column"]
+    let firstCard = app.buttons["recipe-ui-demo-recipe"]
+    XCTAssertTrue(chat.waitForExistence(timeout: 8))
+    XCTAssertTrue(firstCard.waitForExistence(timeout: 8))
+
+    firstCard.tap()
+    XCTAssertTrue(app.staticTexts["洗切番茄"].waitForExistence(timeout: 3))
+
+    let initialY = firstCard.frame.minY
+    let lowerPoint = chat.coordinate(withNormalizedOffset: CGVector(dx: 0.72, dy: 0.72))
+    let upperPoint = chat.coordinate(withNormalizedOffset: CGVector(dx: 0.72, dy: 0.28))
+    lowerPoint.press(forDuration: 0.05, thenDragTo: upperPoint)
+    if abs(firstCard.frame.minY - initialY) <= 40 {
+      upperPoint.press(forDuration: 0.05, thenDragTo: lowerPoint)
+    }
+
+    XCTAssertGreaterThan(
+      abs(firstCard.frame.minY - initialY),
+      40,
+      "The Exyte Chat UITableView should respond to a touch drag."
+    )
+  }
+
   func testSettingsApplyImmediatelyAndDismiss() {
     let app = makeApp()
     app.launch()

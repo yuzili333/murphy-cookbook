@@ -128,6 +128,31 @@ final class MurphyCoreTests: XCTestCase {
     }
   }
 
+  func testVideoMatchUsesRecipeNameAndDecodesInterfaceVideoURL() async throws {
+    StubURLProtocol.handler = { request in
+      XCTAssertEqual(request.httpMethod, "POST")
+      XCTAssertEqual(request.url?.path, "/api/v1/recipe-videos/match")
+      let body = try XCTUnwrap(bodyData(from: request))
+      let payload = try JSONSerialization.jsonObject(with: body) as? [String: String]
+      XCTAssertEqual(payload?["recipeName"], "凉拌手撕鸡")
+
+      let response = HTTPURLResponse(
+        url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+      let data = Data(
+        #"{"data":{"video":{"id":"chicken-video","recipeName":"凉拌手撕鸡","recipeAliases":["凉拌手撕鸡"],"ingredients":["鸡肉"],"videoUrl":"https://lilicoconut.me/videos/murphy_cookbook_hand_shredded_chicken.mp4","coverUrl":"https://lilicoconut.me/images/murphy_cookbook_hand_shredded_chicken_cover.jpg","durationSeconds":12,"resolution":"720p"}}}"#
+          .utf8)
+      return (response, data)
+    }
+
+    let video = try await makeClient().matchVideo(recipeName: "凉拌手撕鸡")
+
+    XCTAssertEqual(video?.recipeName, "凉拌手撕鸡")
+    XCTAssertEqual(
+      video?.videoURL,
+      "https://lilicoconut.me/videos/murphy_cookbook_hand_shredded_chicken.mp4"
+    )
+  }
+
   func testMultipartImageRequestContainsFileAndBoundary() async throws {
     StubURLProtocol.handler = { request in
       let contentType = try XCTUnwrap(request.value(forHTTPHeaderField: "Content-Type"))

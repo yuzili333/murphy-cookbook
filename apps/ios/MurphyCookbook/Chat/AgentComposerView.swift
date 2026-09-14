@@ -2,6 +2,7 @@ import MurphyCore
 import PhotosUI
 import SwiftUI
 import SwiftUIX
+import UniformTypeIdentifiers
 
 struct AgentComposerView: View {
   @Bindable var model: AppModel
@@ -33,6 +34,7 @@ struct AgentComposerView: View {
     .padding(.bottom, 14)
     .frame(maxWidth: .infinity)
     .background(.clear)
+    .onDrop(of: [UTType.image.identifier], isTargeted: nil, perform: handleDrop)
     .onReceive(NotificationCenter.default.publisher(for: .focusMurphyComposer)) { _ in
       isFocused = true
     }
@@ -161,6 +163,15 @@ struct AgentComposerView: View {
   private func send() {
     guard !trimmedText.isEmpty, !model.isWorking else { return }
     model.submitText()
+  }
+
+  private func handleDrop(_ providers: [NSItemProvider]) -> Bool {
+    guard let provider = providers.first else { return false }
+    _ = provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
+      guard let data else { return }
+      Task { @MainActor in await model.recognizeImage(data: data) }
+    }
+    return true
   }
 }
 

@@ -2,7 +2,6 @@ import ExyteChat
 import MurphyCore
 import PhotosUI
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct AgentChatView: View {
   let model: AppModel
@@ -53,6 +52,7 @@ struct AgentChatView: View {
     .showMessageMenuOnLongPress(false)
     .showNetworkConnectionProblem(false)
     .showScrollToBottomButton(true)
+    .isScrollEnabled(true)
     .keyboardDismissMode(.interactive)
     .contentInsets(top: 22, bottom: 18, left: 0, right: 0)
     .scrollTo(scrollTarget)
@@ -84,7 +84,6 @@ struct AgentChatView: View {
     .onChange(of: speechRecognizer.errorMessage) { _, value in
       if let value { model.errorMessage = value }
     }
-    .onDrop(of: [UTType.image.identifier], isTargeted: nil, perform: handleDrop)
   }
 
   private func send(_ draft: DraftMessage) {
@@ -102,14 +101,6 @@ struct AgentChatView: View {
     }
   }
 
-  private func handleDrop(_ providers: [NSItemProvider]) -> Bool {
-    guard let provider = providers.first else { return false }
-    _ = provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
-      guard let data else { return }
-      Task { @MainActor in await model.recognizeImage(data: data) }
-    }
-    return true
-  }
 }
 
 private struct StreamingMarkdownBridge: View {
