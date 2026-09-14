@@ -618,15 +618,20 @@ test('generateRecipePlan returns normalized recipe summaries from model output',
     parseTextToIngredients('鸡蛋 番茄'),
   );
 
-  assert.equal(result.recipes[0].name, '番茄炒蛋');
-  assert.equal(result.recipes[1].name, '番茄鸡蛋面');
+  assert.equal(result.recipes[0].name, '番茄鸡蛋面');
+  assert.deepEqual(result.recipes[0].ingredients, [
+    { name: '番茄', quantity: '1个' },
+    { name: '鸡蛋', quantity: '2个' },
+  ]);
+  assert.equal(result.recipes[0].difficulty, 'easy');
+  assert.equal(result.recipes[0].ageRange, '7-12 岁');
   assert.equal(result.recipeDetails.length, 0);
   assert.equal(result.filteredAllergens[0], '花生');
   const requestBody = requestBodies[0] ?? {};
   assert.equal(requestBody?.model, 'Qwen/Qwen3.5-9B');
   assert.equal(requestBody?.enable_thinking, false);
   assert.equal(requestBody?.stream, false);
-  assert.equal(requestBody?.max_tokens, 520);
+  assert.equal(requestBody?.max_tokens, 760);
 
   global.fetch = originalFetch;
   if (originalKey) {
@@ -701,10 +706,9 @@ test('generateRecipePlan uses fast model for simple recommendations without slow
     '推荐简单菜谱',
   );
 
-  assert.equal(result.recipes[0].name, '番茄炒蛋');
-  assert.equal(result.recipes[1].name, '番茄鸡蛋');
+  assert.equal(result.recipes[0].name, '番茄鸡蛋');
   assert.deepEqual(requestedModels, ['Qwen/Qwen3.5-9B']);
-  assert.deepEqual(requestedMaxTokens, [520]);
+  assert.deepEqual(requestedMaxTokens, [760]);
 
   global.fetch = originalFetch;
   if (originalKey) {
@@ -768,7 +772,7 @@ test('generateRecipePlan supports benchmark model override', async () => {
   );
 
   assert.equal(requestBodies[0]?.model, 'Qwen/Qwen3.5-27B');
-  assert.equal(requestBodies[0]?.max_tokens, 520);
+  assert.equal(requestBodies[0]?.max_tokens, 760);
   assert.equal(requestBodies[0]?.enable_thinking, false);
 
   global.fetch = originalFetch;
@@ -779,7 +783,7 @@ test('generateRecipePlan supports benchmark model override', async () => {
   }
 });
 
-test('generateRecipePlan fills stable card fields from compact model output', async () => {
+test('generateRecipePlan preserves model-generated card metadata', async () => {
   const originalKey = process.env.SILICONFLOW_API_KEY;
   const originalFetch = global.fetch;
   process.env.SILICONFLOW_API_KEY = 'test-key';
@@ -793,10 +797,15 @@ test('generateRecipePlan fills stable card fields from compact model output', as
           content: JSON.stringify({
             recipes: [{
               name: '土豆胡萝卜泥',
-              difficulty: 'easy',
+              ageRange: '10-13 岁',
+              difficulty: 'medium',
               estimatedTimeMinutes: 15,
               riskAlerts: [],
               nutritionSummary: '软糯清淡，适合儿童。',
+              ingredients: [
+                { name: '土豆', quantity: '1个' },
+                { name: '胡萝卜', quantity: '半根' },
+              ],
               canCookWithCurrentIngredients: true,
             }],
           }),
@@ -827,7 +836,13 @@ test('generateRecipePlan fills stable card fields from compact model output', as
   assert.equal(result.recipes[0].name, '土豆胡萝卜泥');
   assert.equal(result.recipes[0].englishName, 'Kids Recipe');
   assert.ok(result.recipes[0].nameLearning.characters.length > 0);
-  assert.equal(requestBodies[0]?.max_tokens, 520);
+  assert.equal(result.recipes[0].difficulty, 'medium');
+  assert.equal(result.recipes[0].ageRange, '10-13 岁');
+  assert.deepEqual(result.recipes[0].ingredients, [
+    { name: '土豆', quantity: '1个' },
+    { name: '胡萝卜', quantity: '半根' },
+  ]);
+  assert.equal(requestBodies[0]?.max_tokens, 760);
 
   global.fetch = originalFetch;
   if (originalKey) {
@@ -837,7 +852,7 @@ test('generateRecipePlan fills stable card fields from compact model output', as
   }
 });
 
-test('generateRecipePlan prepends configured cold shredded chicken recipe when chicken exists', async () => {
+test('generateRecipePlan requires the prepared chicken video recipe for chicken-only input', async () => {
   const originalKey = process.env.SILICONFLOW_API_KEY;
   const originalFetch = global.fetch;
   process.env.SILICONFLOW_API_KEY = 'test-key';
@@ -855,23 +870,23 @@ test('generateRecipePlan prepends configured cold shredded chicken recipe when c
           content: JSON.stringify({
             recipes: [
               {
-                name: '鸡肉蔬菜汤',
-                englishName: 'Chicken Vegetable Soup',
+                name: '凉拌手撕鸡',
+                englishName: 'Cold Shredded Chicken',
                 ageRange: '7-12 岁',
-                difficulty: 'easy',
+                difficulty: 'medium',
                 estimatedTimeMinutes: 20,
-                riskAlerts: ['煮汤需家长陪同'],
+                riskAlerts: ['煮鸡肉和撕鸡肉时需家长确认温度'],
                 nutritionSummary: '营养均衡。',
                 canCookWithCurrentIngredients: true,
               },
               {
-                name: '番茄鸡蛋汤',
-                englishName: 'Tomato Egg Soup',
+                name: '清炖鸡肉',
+                englishName: 'Light Stewed Chicken',
                 ageRange: '7-12 岁',
                 difficulty: 'easy',
-                estimatedTimeMinutes: 12,
-                riskAlerts: [],
-                nutritionSummary: '番茄和鸡蛋搭配成汤。',
+                estimatedTimeMinutes: 30,
+                riskAlerts: ['炖煮需家长陪同'],
+                nutritionSummary: '鸡肉提供优质蛋白质。',
                 canCookWithCurrentIngredients: true,
               },
               {
@@ -908,14 +923,15 @@ test('generateRecipePlan prepends configured cold shredded chicken recipe when c
     ],
   );
 
-  assert.match(userPromptContent, /凉拌手撕鸡/);
+  assert.match(userPromptContent, /必须包含且仅有一道菜名精确为“凉拌手撕鸡”/);
+  assert.match(userPromptContent, /不得使用固定数据/);
   assert.match(userPromptContent, /食材相关性规则/);
-  assert.match(userPromptContent, /番茄鸡蛋汤/);
   assert.doesNotMatch(userPromptContent, /番茄炒蛋/);
   assert.equal(result.recipes.length, 3);
   assert.equal(result.recipes[0].name, '凉拌手撕鸡');
+  assert.equal(result.recipes[0].difficulty, 'medium');
+  assert.equal(result.recipes[0].estimatedTimeMinutes, 20);
   assert.equal(result.recipes.some((recipe) => recipe.name === '番茄炒蛋'), false);
-  assert.equal(result.recipes.some((recipe) => recipe.name === '番茄鸡蛋汤'), false);
   assert.equal(result.recipes[0].canCookWithCurrentIngredients, true);
 
   global.fetch = originalFetch;
@@ -926,7 +942,7 @@ test('generateRecipePlan prepends configured cold shredded chicken recipe when c
   }
 });
 
-test('generateRecipePlan prepends configured chicken recipe when chicken has extra ingredients', async () => {
+test('generateRecipePlan preserves model ordering when a chicken video is available', async () => {
   const originalKey = process.env.SILICONFLOW_API_KEY;
   const originalFetch = global.fetch;
   process.env.SILICONFLOW_API_KEY = 'test-key';
@@ -954,13 +970,13 @@ test('generateRecipePlan prepends configured chicken recipe when chicken has ext
                 canCookWithCurrentIngredients: true,
               },
               {
-                name: '土豆鸡肉泥',
-                englishName: 'Chicken Potato Mash',
+                name: '凉拌手撕鸡',
+                englishName: 'Cold Shredded Chicken',
                 ageRange: '7-12 岁',
-                difficulty: 'easy',
-                estimatedTimeMinutes: 18,
-                riskAlerts: [],
-                nutritionSummary: '口感柔软。',
+                difficulty: 'medium',
+                estimatedTimeMinutes: 22,
+                riskAlerts: ['煮鸡肉需家长陪同'],
+                nutritionSummary: '清爽且蛋白质充足。',
                 canCookWithCurrentIngredients: true,
               },
               {
@@ -1002,8 +1018,8 @@ test('generateRecipePlan prepends configured chicken recipe when chicken has ext
   assert.match(userPromptContent, /凉拌手撕鸡/);
   assert.doesNotMatch(userPromptContent, /番茄炒蛋/);
   assert.equal(result.recipes.length, 3);
-  assert.equal(result.recipes[0].name, '凉拌手撕鸡');
-  assert.equal(result.recipes[1].name, '鸡肉土豆汤');
+  assert.equal(result.recipes[0].name, '鸡肉土豆汤');
+  assert.equal(result.recipes[1].name, '凉拌手撕鸡');
 
   global.fetch = originalFetch;
   if (originalKey) {
@@ -1013,30 +1029,32 @@ test('generateRecipePlan prepends configured chicken recipe when chicken has ext
   }
 });
 
-test('generateRecipePlan prepends configured tomato egg recipe when tomato or egg exists', async () => {
+test('generateRecipePlan requires 番茄炒蛋 only when tomato and egg are both present', async () => {
   const originalKey = process.env.SILICONFLOW_API_KEY;
   const originalFetch = global.fetch;
   process.env.SILICONFLOW_API_KEY = 'test-key';
-  let userPromptContent = '';
+  const userPromptContents: string[] = [];
 
   global.fetch = (async (_input, init) => {
     const requestBody = JSON.parse(String(init?.body ?? '{}')) as {
       messages?: Array<{ role: string; content: string }>;
     };
-    userPromptContent = String(requestBody.messages?.find((message) => message.role === 'user')?.content ?? '');
+    const currentPrompt = String(requestBody.messages?.find((message) => message.role === 'user')?.content ?? '');
+    userPromptContents.push(currentPrompt);
+    const requiresPreparedRecipe = currentPrompt.includes('菜名精确为“番茄炒蛋”');
 
     return new Response(JSON.stringify({
       choices: [{
         message: {
           content: JSON.stringify({
-            recipes: [
+            recipes: requiresPreparedRecipe ? [
               {
-                name: '番茄鸡蛋汤',
-                englishName: 'Tomato Egg Soup',
+                name: '番茄炒蛋',
+                englishName: 'Tomato Scrambled Eggs',
                 ageRange: '7-12 岁',
-                difficulty: 'easy',
-                estimatedTimeMinutes: 12,
-                riskAlerts: ['煮汤需家长陪同'],
+                difficulty: 'medium',
+                estimatedTimeMinutes: 15,
+                riskAlerts: ['热锅翻炒需家长陪同'],
                 nutritionSummary: '营养均衡。',
                 canCookWithCurrentIngredients: true,
               },
@@ -1059,6 +1077,37 @@ test('generateRecipePlan prepends configured tomato egg recipe when tomato or eg
                 riskAlerts: ['煮面需家长陪同'],
                 nutritionSummary: '主食搭配均衡。',
                 canCookWithCurrentIngredients: false,
+              },
+            ] : [
+              {
+                name: '蒸水蛋',
+                englishName: 'Steamed Egg Custard',
+                ageRange: '7-12 岁',
+                difficulty: 'easy',
+                estimatedTimeMinutes: 15,
+                riskAlerts: ['蒸锅需家长操作'],
+                nutritionSummary: '鸡蛋提供优质蛋白质。',
+                canCookWithCurrentIngredients: true,
+              },
+              {
+                name: '嫩炒鸡蛋',
+                englishName: 'Soft Scrambled Eggs',
+                ageRange: '8-12 岁',
+                difficulty: 'medium',
+                estimatedTimeMinutes: 10,
+                riskAlerts: ['热锅需家长陪同'],
+                nutritionSummary: '口感柔软。',
+                canCookWithCurrentIngredients: true,
+              },
+              {
+                name: '鸡蛋羹',
+                englishName: 'Egg Custard',
+                ageRange: '7-12 岁',
+                difficulty: 'easy',
+                estimatedTimeMinutes: 18,
+                riskAlerts: ['取出蒸碗需防烫'],
+                nutritionSummary: '适合儿童食用。',
+                canCookWithCurrentIngredients: true,
               },
             ],
           }),
@@ -1085,9 +1134,12 @@ test('generateRecipePlan prepends configured tomato egg recipe when tomato or eg
     ],
   );
 
-  assert.match(userPromptContent, /番茄炒蛋/);
+  assert.match(userPromptContents[0] ?? '', /必须包含且仅有一道菜名精确为“番茄炒蛋”/);
+  assert.match(userPromptContents[0] ?? '', /不得使用固定数据/);
   assert.equal(result.recipes.length, 3);
   assert.equal(result.recipes[0].name, '番茄炒蛋');
+  assert.equal(result.recipes[0].difficulty, 'medium');
+  assert.equal(result.recipes[0].estimatedTimeMinutes, 15);
   assert.equal(result.recipes[0].canCookWithCurrentIngredients, true);
 
   const eggOnlyResult = await generateRecipePlan(
@@ -1104,8 +1156,8 @@ test('generateRecipePlan prepends configured tomato egg recipe when tomato or eg
     ],
   );
 
-  assert.match(userPromptContent, /番茄炒蛋/);
-  assert.equal(eggOnlyResult.recipes[0].name, '番茄炒蛋');
+  assert.doesNotMatch(userPromptContents[1] ?? '', /番茄炒蛋/);
+  assert.equal(eggOnlyResult.recipes[0].name, '蒸水蛋');
 
   global.fetch = originalFetch;
   if (originalKey) {
@@ -1486,8 +1538,9 @@ test('generateRecipeDetail fills step fields from guided model output', async ()
   assert.equal(requestBodies[0]?.max_tokens, 850);
   const messages = requestBodies[0]?.messages as Array<{ role: string; content: string }> | undefined;
   const promptText = messages?.map((message) => message.content).join('\n') ?? '';
-  assert.match(promptText, /promptVersion=guided-v3|promptVersion=guided-v3。/);
-  assert.match(promptText, /固定5步|Exactly 5 steps/);
+  assert.match(promptText, /promptVersion=guided-v4|promptVersion=guided-v4。/);
+  assert.match(promptText, /steps数组长度必须等于5|steps array length must equal 5/);
+  assert.match(promptText, /禁止只输出1至3步|never stop after 1-3 steps/);
   assert.match(promptText, /不要套用所有菜都相同的固定步骤模板|do not reuse a fixed step template/);
   assert.match(promptText, /每步输出:title,description,tip,parentAction,requiresParentAssist|Each step outputs title,description,tip,parentAction,requiresParentAssist/);
   assert.match(promptText, /不要每步复用同一句通用要点|Do not reuse the same generic tip/);

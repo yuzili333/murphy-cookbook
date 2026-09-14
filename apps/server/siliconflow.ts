@@ -14,8 +14,8 @@ import { recordLlmCallMetric } from './llmMetrics.js';
 import { modelRouter, type ModelRouteContext, type ModelTask } from './modelRouter.js';
 
 const SILICONFLOW_API_URL = 'https://api.siliconflow.cn/v1/chat/completions';
-const recipeRecommendationPromptVersion = 'compact-v1';
-const recipeStepsPromptVersion = 'guided-v3';
+const recipeRecommendationPromptVersion = 'compact-v2';
+const recipeStepsPromptVersion = 'guided-v4';
 
 interface SiliconFlowMessage {
   role: 'system' | 'user' | 'assistant';
@@ -395,6 +395,9 @@ function parseIngredientKnowledge(content: string, fallbackName: string): Ingred
     nutritionValues: nutritionValues.length ? nutritionValues : ['富含对成长有帮助的营养成分'],
     origin: String(parsed.origin ?? '常见于多个适宜种植地区。').trim().slice(0, 120),
     growingClimate: String(parsed.growingClimate ?? '喜欢温和、阳光和水分适中的生长环境。').trim().slice(0, 140),
+    seasonalAvailability: String(
+      parsed.seasonalAvailability ?? '不同地区的成熟时间会有差异，可以优先选择当地当季食材。',
+    ).trim().slice(0, 140),
     bestPairings: bestPairings.length ? bestPairings : ['鸡蛋', '豆腐', '米饭'],
     kidFact: String(parsed.kidFact ?? '认识食材能帮助小朋友更会选择健康食物。').trim().slice(0, 140),
     safetyNote: String(parsed.safetyNote ?? '食用前要清洗干净，如有明确过敏史需避免食用。').trim().slice(0, 140),
@@ -828,11 +831,13 @@ function hasAnyIngredientName(ingredients: IngredientItem[], expectedNames: stri
 }
 
 function getConfiguredVideoRecipeNameForIngredients(ingredients: IngredientItem[]) {
-  if (hasAnyIngredientName(ingredients, ['鸡肉'])) {
+  if (hasAnyIngredientName(ingredients, ['鸡肉', '鸡胸肉', '鸡腿肉'])) {
     return configuredChickenVideoRecipeName;
   }
 
-  if (hasAnyIngredientName(ingredients, ['番茄', '鸡蛋'])) {
+  const hasTomato = hasAnyIngredientName(ingredients, ['番茄', '西红柿']);
+  const hasEgg = hasAnyIngredientName(ingredients, ['鸡蛋', '蛋']);
+  if (hasTomato && hasEgg) {
     return configuredTomatoEggVideoRecipeName;
   }
 
@@ -855,109 +860,43 @@ function isRecipeRelevantToIngredientList(recipeName: string, ingredients: Ingre
   return true;
 }
 
-function buildConfiguredVideoRecipeRecommendation(
-  recipeName: string,
-  profile: ChildProfile,
-  options: GenerationLocaleOptions = {},
-): RecipeRecommendation {
-  const isEnglish = options.locale === 'en';
-  const isTomatoEgg = recipeName === configuredTomatoEggVideoRecipeName;
-  const namePinyin = options.pinyinMode === false
-    ? ''
-    : isTomatoEgg
-      ? 'fān qié chǎo dàn'
-      : 'liáng bàn shǒu sī jī';
-  const nameLearning = options.pinyinMode === false
-    ? { characters: [] }
-    : isTomatoEgg
-      ? {
-          characters: [
-            { character: '番', pinyin: 'fān', strokes: 12, structure: '上下结构', hint: '上面像采，下面是田。' },
-            { character: '茄', pinyin: 'qié', strokes: 8, structure: '上下结构', hint: '草字头说明它和植物有关。' },
-            { character: '炒', pinyin: 'chǎo', strokes: 8, structure: '左右结构', hint: '火字旁提示用热锅加热。' },
-            { character: '蛋', pinyin: 'dàn', strokes: 11, structure: '上下结构', hint: '下面的虫是古字部件，要整体记。' },
-          ],
-        }
-      : {
-          characters: [
-            { character: '凉', pinyin: 'liáng', strokes: 10, structure: '左右结构', hint: '两点水表示和温度有关。' },
-            { character: '拌', pinyin: 'bàn', strokes: 8, structure: '左右结构', hint: '提手旁提示用手搅拌。' },
-            { character: '手', pinyin: 'shǒu', strokes: 4, structure: '独体字', hint: '像张开的手掌。' },
-            { character: '撕', pinyin: 'sī', strokes: 15, structure: '左右结构', hint: '提手旁提示动作和手有关。' },
-            { character: '鸡', pinyin: 'jī', strokes: 7, structure: '左右结构', hint: '右边的鸟提示它和家禽有关。' },
-          ],
-        };
-
-  return {
-    id: `recipe_gen_summary_${slugifyRecipeName(recipeName)}_configured_video`,
-    name: recipeName,
-    namePinyin,
-    englishName: isTomatoEgg ? 'Tomato Scrambled Eggs' : 'Cold Shredded Chicken Salad',
-    nameLearning,
-    ageRange: isEnglish ? `${Math.max(3, profile.age - 1)}-${profile.age + 3} years` : `${Math.max(3, profile.age - 1)}-${profile.age + 3} 岁`,
-    difficulty: 'easy',
-    estimatedTimeMinutes: isTomatoEgg ? 12 : 18,
-    fitReasons: [],
-    riskAlerts: isEnglish
-      ? [isTomatoEgg ? 'A parent should handle the hot pan and stove.' : 'A parent must confirm the chicken is fully cooked before shredding.']
-      : [isTomatoEgg ? '热锅和明火步骤需要家长操作' : '鸡肉必须由家长确认完全煮熟后再撕拌'],
-    nutritionSummary: isEnglish
-      ? isTomatoEgg
-        ? 'Tomato adds vitamins and eggs provide protein, making a simple balanced home dish.'
-        : 'Chicken provides lean protein, and the chilled shredded style keeps the dish light and kid-friendly.'
-      : isTomatoEgg
-        ? '番茄提供维生素和酸甜口感，鸡蛋提供优质蛋白，是常见均衡家常菜。'
-        : '鸡肉提供优质蛋白，凉拌做法清爽，适合作为儿童轻食或正餐配菜。',
-    extraIngredients: [],
-    canCookWithCurrentIngredients: true,
-  };
-}
-
-function ensureConfiguredVideoRecipe(
-  payload: GeneratedRecommendationPayload,
-  profile: ChildProfile,
-  ingredients: IngredientItem[],
-  options: GenerationLocaleOptions = {},
-) {
-  const configuredRecipeName = getConfiguredVideoRecipeNameForIngredients(ingredients);
-  if (!configuredRecipeName) {
-    return payload;
-  }
-
-  const configuredRecipe = buildConfiguredVideoRecipeRecommendation(configuredRecipeName, profile, options);
-  const otherConfiguredRecipeNames = configuredVideoRecipeNames
-    .filter((recipeName) => normalizeRecipeIdentity(recipeName) !== normalizeRecipeIdentity(configuredRecipeName))
-    .map((recipeName) => normalizeRecipeIdentity(recipeName));
-  const recipes = [
-    configuredRecipe,
-    ...payload.recipes.filter((recipe) =>
-      normalizeRecipeIdentity(recipe.name) !== normalizeRecipeIdentity(configuredRecipeName) &&
-      !otherConfiguredRecipeNames.includes(normalizeRecipeIdentity(recipe.name)) &&
-      isRecipeRelevantToIngredientList(recipe.name, ingredients),
-    ),
-  ];
-
-  return {
-    ...payload,
-    recipes: recipes.slice(0, 3),
-  } satisfies GeneratedRecommendationPayload;
-}
-
 function normalizeGeneratedRecipeSummaries(
   payload: {
     recipes?: Array<Partial<RecipeRecommendation>>;
   },
   profile: ChildProfile,
+  availableIngredients: IngredientItem[],
   options: GenerationLocaleOptions = {},
 ) {
   const recipes = (payload.recipes ?? [])
     .slice(0, 3)
     .filter((recipe) => recipe.name)
+    .filter((recipe) => {
+      const difficultyIsModelValue = recipe.difficulty === 'easy'
+        || recipe.difficulty === 'medium'
+        || recipe.difficulty === 'hard';
+      const ageRangeIsModelValue = typeof recipe.ageRange === 'string'
+        && recipe.ageRange.trim().length > 0;
+      return difficultyIsModelValue && ageRangeIsModelValue;
+    })
     .map((recipe, index) => {
       const name = String(recipe.name);
       const namePinyin = options.pinyinMode === false
         ? ''
         : String((recipe as { namePinyin?: string }).namePinyin ?? '');
+      const generatedIngredients = Array.isArray(recipe.ingredients)
+        ? recipe.ingredients
+            .filter((item) => item && typeof item.name === 'string' && String(item.name).trim())
+            .slice(0, 10)
+            .map((item) => ({
+              name: compactText(String(item.name), 20),
+              quantity: compactText(String(item.quantity ?? ''), 12),
+            }))
+        : [];
+      const fallbackIngredients = availableIngredients.slice(0, 10).map((item) => ({
+        name: item.name,
+        quantity: item.quantity,
+      }));
 
       return {
         id: `recipe_gen_summary_${slugifyRecipeName(name)}_${index + 1}`,
@@ -965,12 +904,13 @@ function normalizeGeneratedRecipeSummaries(
         namePinyin,
         englishName: sanitizeEnglishName(recipe.englishName, name),
         nameLearning: options.pinyinMode === false ? { characters: [] } : normalizeNameLearning(recipe, name, namePinyin),
-        ageRange: String(recipe.ageRange ?? `${Math.max(3, profile.age - 1)}-${profile.age + 3} 岁`),
-        difficulty: recipe.difficulty === 'hard' || recipe.difficulty === 'medium' ? recipe.difficulty : 'easy',
+        ageRange: String(recipe.ageRange).trim(),
+        difficulty: recipe.difficulty as RecipeRecommendation['difficulty'],
         estimatedTimeMinutes: Math.max(1, Number(recipe.estimatedTimeMinutes ?? 20)),
         fitReasons: [],
         riskAlerts: Array.isArray(recipe.riskAlerts) ? recipe.riskAlerts.map(String).slice(0, 3) : [],
         nutritionSummary: String(recipe.nutritionSummary ?? '营养搭配均衡，适合作为儿童一餐。'),
+        ingredients: generatedIngredients.length ? generatedIngredients : fallbackIngredients,
         extraIngredients: [],
         canCookWithCurrentIngredients:
           typeof recipe.canCookWithCurrentIngredients === 'boolean'
@@ -1293,8 +1233,8 @@ function buildRecipePlanUserPrompt(
   const configuredVideoRecipeName = getConfiguredVideoRecipeNameForIngredients(ingredients);
   const configuredVideoRecipeRule = configuredVideoRecipeName
     ? isEnglish
-      ? `Configured video recipe post-processing: because the ingredient list contains a trigger ingredient for "${configuredVideoRecipeName}", the server will prepend it as one fixed recipe card. Return other useful recipe ideas and do not repeat "${configuredVideoRecipeName}" or other uploaded-video fixed recipes.`
-      : `视频菜谱后处理规则:当前食材清单包含“${configuredVideoRecipeName}”的视频触发食材，服务端会固定插入“${configuredVideoRecipeName}”作为1道推荐。请返回其它有价值的菜谱思路，不要重复“${configuredVideoRecipeName}”，也不要返回其它已上传视频的固定菜。`
+      ? `Approved-video recipe rule: one of the 3 recommendations MUST be named exactly "${configuredVideoRecipeName}". Do not rename it or replace it with a similar dish. Derive its ingredients, cooking time, difficulty, age range, risks, and nutrition from its real cooking method; do not use fixed metadata.`
+      : `已审核视频菜谱命中规则:3道备选菜谱中必须包含且仅有一道菜名精确为“${configuredVideoRecipeName}”。不得改写菜名或替换成相似菜；其食材、烹饪时间、难易程度、年龄段、风险和营养信息必须按真实做法生成，不得使用固定数据。`
     : '';
   const ingredientRelevanceRule = isEnglish
     ? 'Ingredient relevance rule: every model-returned recipe must directly use at least one listed ingredient in the recipe name and idea. Do not invent core ingredients that are absent from the list. If tomato/egg are not listed, do not return tomato-egg dishes such as tomato egg soup.'
@@ -1310,10 +1250,11 @@ function buildRecipePlanUserPrompt(
       `Ingredients:\n${ingredientLines}`,
       configuredVideoRecipeRule,
       ingredientRelevanceRule,
-      'Required fields per recipe: name,difficulty,estimatedTimeMinutes,riskAlerts,nutritionSummary,canCookWithCurrentIngredients.',
+      'Required fields per recipe: name,ingredients,ageRange,difficulty,estimatedTimeMinutes,riskAlerts,nutritionSummary,canCookWithCurrentIngredients. ingredients is an array of up to 10 {name,quantity} objects.',
       'Optional short fields: englishName,namePinyin,nameLearning. Omit them if unsure; the server will fill defaults.',
-      'Decision rules: canCookWithCurrentIngredients=true only when the dish can be made with current ingredients plus water/tools; riskAlerts max 2 and only for real safety risks.',
-      'Do not output cooking steps, ingredient tables, images, prep/cook time split, Markdown, or explanations.',
+      'Decision rules: derive difficulty from the actual knife, heat, timing, and coordination skills of each recipe; derive ageRange from those operations and safety risks. Do not copy one default difficulty or age range across all recipes.',
+      'canCookWithCurrentIngredients=true only when the dish can be made with current ingredients plus common seasonings, water, and cookware; riskAlerts max 2 and only for real safety risks.',
+      'Do not output cooking steps, images, prep/cook time split, Markdown, or explanations.',
     ].join('\n');
   }
 
@@ -1326,10 +1267,11 @@ function buildRecipePlanUserPrompt(
     `食材:${ingredientLines}`,
     configuredVideoRecipeRule,
     ingredientRelevanceRule,
-    '每道必填:name,difficulty,estimatedTimeMinutes,riskAlerts,nutritionSummary,canCookWithCurrentIngredients。',
+    '每道必填:name,ingredients,ageRange,difficulty,estimatedTimeMinutes,riskAlerts,nutritionSummary,canCookWithCurrentIngredients；ingredients最多10项，每项为{name,quantity}。',
     '可选短字段:englishName,namePinyin,nameLearning；不确定可省略，服务端会补齐。',
-    '判断规则:现有食材加水和厨具即可完成时canCookWithCurrentIngredients=true；riskAlerts最多2条，仅真实安全风险才填写。',
-    '不要输出烹饪步骤、配料表、图片、准备/烹饪拆分时间、Markdown或解释文字。',
+    '判断规则:difficulty必须依据每道菜真实的刀工、火候、时机和协作复杂度判断；ageRange必须依据实际操作能力和安全风险判断。不得给全部菜复制同一个默认难度或适龄段。',
+    '现有食材加常见调味料、水和厨具即可完成时canCookWithCurrentIngredients=true；riskAlerts最多2条，仅真实安全风险才填写。',
+    '不要输出烹饪步骤、图片、准备/烹饪拆分时间、Markdown或解释文字。',
   ].join('\n');
 }
 
@@ -1362,13 +1304,13 @@ function buildRecipeDetailUserPrompt(
 
   if (isEnglish) {
     return [
-      `promptVersion=${recipeStepsPromptVersion}. Return exactly 5 actionable kid-friendly cooking steps as JSON only. Output language: ${outputLanguage}.`,
+      `promptVersion=${recipeStepsPromptVersion}. Return exactly 5 complete, actionable kid-friendly cooking steps as JSON only. The steps array length must equal 5; never stop after 1-3 steps. Output language: ${outputLanguage}.`,
       pronunciationRule,
       `Allowed ingredients:\n${ingredientLines}`,
       `Recipe:\n${recipeLines}`,
       'Rules:',
       `1. Make "${recipe.name}" only; use allowed ingredients plus water/cookware as tools.`,
-      '2. Return exactly 5 steps, but choose each step title and order from the real cooking method for this recipe; do not reuse a fixed step template across recipes.',
+      '2. Return exactly 5 steps and cover the complete flow from preparation through the finished dish. The JSON steps array must contain 5 valid objects, even for a simple recipe. Choose each title and order from the real cooking method; do not reuse a fixed step template across recipes.',
       '3. Each step outputs title,description,tip,parentAction,requiresParentAssist; the server fills only childAction, expectedResult, and riskLevel.',
       '4. description must let the user follow the step without guessing: include ingredients, exact action order, heat/time when relevant, and a visible done cue.',
       '5. tip must be generated from the real operation in this step, such as cut size, heat level, stirring frequency, softness/color cue, anti-slip, or anti-burn point. Do not reuse the same generic tip.',
@@ -1380,13 +1322,13 @@ function buildRecipeDetailUserPrompt(
   }
 
   return [
-    `promptVersion=${recipeStepsPromptVersion}。为指定菜名生成固定5步、可直接照做的儿童烹饪步骤，只返回JSON对象。输出语言:${outputLanguage}。`,
+    `promptVersion=${recipeStepsPromptVersion}。为指定菜名生成固定5步、完整且可直接照做的儿童烹饪步骤，只返回JSON对象。steps数组长度必须等于5，禁止只输出1至3步。输出语言:${outputLanguage}。`,
     pronunciationRule,
     `允许食材:${ingredientLines}`,
     `菜谱:${recipeLines}`,
     '规则:',
     `1.只制作“${recipe.name}”；只用允许食材，水和厨具算工具。`,
-    '2.只固定输出5步，步骤标题和先后顺序由模型根据该菜谱真实做法生成；不要套用所有菜都相同的固定步骤模板。',
+    '2.固定输出5步并覆盖从准备到成品的完整流程；即使菜谱简单，steps数组也必须包含5个有效对象。步骤标题和先后顺序由模型根据该菜谱真实做法生成；不要套用所有菜都相同的固定步骤模板。',
     '3.每步输出:title,description,tip,parentAction,requiresParentAssist；服务端仅补齐childAction、expectedResult、riskLevel。',
     '4.description要能让用户不猜步骤即可操作:包含本步食材、先后动作、需要的火候/时间、完成时能看到的状态。',
     '5.tip必须根据本步骤真实操作生成，如大小厚薄、火候、搅拌频率、软硬/颜色变化、防滑或防烫要点；不要每步复用同一句通用要点。',
@@ -1477,8 +1419,8 @@ export async function generateRecipePlan(
       role: 'system',
       content:
         isEnglish
-          ? 'Kid recipe recommender. Return JSON only: {"recipes":[{"name":"","difficulty":"easy|medium|hard","estimatedTimeMinutes":20,"riskAlerts":[],"nutritionSummary":"","canCookWithCurrentIngredients":true}]}. Optional short fields: englishName,namePinyin,nameLearning. No Markdown, explanations, steps, ingredients, images, or extra fields.'
-          : '儿童菜谱推荐。只返回JSON:{"recipes":[{"name":"","difficulty":"easy|medium|hard","estimatedTimeMinutes":20,"riskAlerts":[],"nutritionSummary":"","canCookWithCurrentIngredients":true}]}。可选短字段:englishName,namePinyin,nameLearning。不要Markdown、解释、步骤、配料表、图片或额外字段。',
+          ? 'Kid recipe recommender. Return JSON only: {"recipes":[{"name":"","ingredients":[{"name":"","quantity":""}],"ageRange":"","difficulty":"easy|medium|hard","estimatedTimeMinutes":20,"riskAlerts":[],"nutritionSummary":"","canCookWithCurrentIngredients":true}]}. Calculate ageRange and difficulty separately from each recipe’s real operations and risks. Optional short fields: englishName,namePinyin,nameLearning. No Markdown, explanations, steps, images, or extra fields.'
+          : '儿童菜谱推荐。只返回JSON:{"recipes":[{"name":"","ingredients":[{"name":"","quantity":""}],"ageRange":"","difficulty":"easy|medium|hard","estimatedTimeMinutes":20,"riskAlerts":[],"nutritionSummary":"","canCookWithCurrentIngredients":true}]}。根据每道菜的真实操作和风险分别计算适龄段与难度。可选短字段:englishName,namePinyin,nameLearning。不要Markdown、解释、步骤、图片或额外字段。',
     },
     {
       role: 'user',
@@ -1507,16 +1449,18 @@ export async function generateRecipePlan(
     },
   });
 
-  return ensureConfiguredVideoRecipe(
-    normalizeGeneratedRecipeSummaries(
-      parseRecipePlanPayload(content, options),
-      profile,
-      options,
-    ),
+  const result = normalizeGeneratedRecipeSummaries(
+    parseRecipePlanPayload(content, options),
     profile,
     ingredients,
     options,
   );
+  if (result.recipes.length === 0) {
+    throw new Error(isEnglish
+      ? 'The model did not return valid recipe age ranges and difficulty levels.'
+      : '模型未返回有效的菜谱难度和适龄段。');
+  }
+  return result;
 }
 
 export async function generateRecipeDetail(
@@ -1564,8 +1508,8 @@ export async function generateRecipeDetail(
         role: 'system',
         content:
         isEnglish
-          ? `Kids cooking step generator. promptVersion=${recipeStepsPromptVersion}. Return JSON only: {"steps":[{"title":"","description":"Step ingredients: A; Action: Do this first. Then do this. It is done when the visible result appears.","requiresParentAssist":false}]}. Exactly 5 steps. No Markdown, explanations, extra fields, or extra wrapper.`
-          : `儿童菜谱步骤生成。promptVersion=${recipeStepsPromptVersion}。只返回JSON:{"steps":[{"title":"","description":"本步骤食材：A；操作：先做第一步。再做第二步。看到明确状态就完成。","requiresParentAssist":false}]}。固定5步。不要Markdown、解释、额外字段或额外包裹字段。`,
+          ? `Kids cooking step generator. promptVersion=${recipeStepsPromptVersion}. Return JSON only: {"steps":[{"title":"","description":"Step ingredients: A; Action: Do this first. Then do this. It is done when the visible result appears.","requiresParentAssist":false}]}. The steps array must contain exactly 5 valid objects and cover preparation through the finished dish; never return only 1-3 steps. No Markdown, explanations, extra fields, or extra wrapper.`
+          : `儿童菜谱步骤生成。promptVersion=${recipeStepsPromptVersion}。只返回JSON:{"steps":[{"title":"","description":"本步骤食材：A；操作：先做第一步。再做第二步。看到明确状态就完成。","requiresParentAssist":false}]}。steps数组必须包含固定5个有效对象，覆盖准备到成品全过程，禁止只返回1至3步。不要Markdown、解释、额外字段或额外包裹字段。`,
       },
       {
         role: 'user',
@@ -1651,8 +1595,8 @@ export async function generateIngredientKnowledge(name: string, options: Generat
       role: 'system',
       content:
         isEnglish
-          ? 'You are a kid-friendly ingredient encyclopedia agent. Explain one ingredient for elementary-school children in accurate, short, easy English. Return strict JSON only. Do not output Markdown or extra text. Required JSON shape: {"name":"ingredient name in English","nutritionValues":["nutrition value 1","nutrition value 2","nutrition value 3"],"origin":"common origin or source","growingClimate":"suitable growing climate","bestPairings":["pairing ingredient 1","pairing ingredient 2","pairing ingredient 3"],"kidFact":"one fun kid-friendly fact","safetyNote":"one washing, allergy, or eating safety note"}.'
-          : '你是儿童食材百科智能体。面向小学阶段儿童，用准确、简短、容易理解的中文介绍一种食材。只输出严格 JSON，不要 Markdown，不要额外说明。JSON 字段必须为：{"name":"食材名","nutritionValues":["营养价值1","营养价值2","营养价值3"],"origin":"常见产地或来源","growingClimate":"适宜生长气候","bestPairings":["搭配食材1","搭配食材2","搭配食材3"],"kidFact":"一句有趣小知识","safetyNote":"一句清洗、过敏或食用安全提醒"}。',
+          ? 'You are a kid-friendly ingredient encyclopedia agent. Explain one ingredient for elementary-school children in accurate, short, easy English. Return strict JSON only. Do not output Markdown or extra text. Required JSON shape: {"name":"ingredient name in English","nutritionValues":["nutrition value 1","nutrition value 2","nutrition value 3"],"origin":"common origin or source","growingClimate":"suitable growing climate","seasonalAvailability":"main harvest season and relevant Chinese solar terms when applicable","bestPairings":["pairing ingredient 1","pairing ingredient 2","pairing ingredient 3"],"kidFact":"one fun kid-friendly fact","safetyNote":"one washing, allergy, or eating safety note"}.'
+          : '你是儿童食材百科智能体。面向小学阶段儿童，用准确、简短、容易理解的中文介绍一种食材。只输出严格 JSON，不要 Markdown，不要额外说明。JSON 字段必须为：{"name":"食材名","nutritionValues":["营养价值1","营养价值2","营养价值3"],"origin":"常见产地或来源","growingClimate":"适宜生长气候","seasonalAvailability":"主要产期及相关节气","bestPairings":["搭配食材1","搭配食材2","搭配食材3"],"kidFact":"一句有趣小知识","safetyNote":"一句清洗、过敏或食用安全提醒"}。',
     },
     {
       role: 'user',

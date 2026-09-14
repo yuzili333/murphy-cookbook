@@ -21,6 +21,7 @@ export interface IngredientKnowledge {
   nutritionValues: string[];
   origin: string;
   growingClimate: string;
+  seasonalAvailability?: string;
   bestPairings: string[];
   kidFact: string;
   safetyNote: string;
@@ -47,6 +48,7 @@ export interface RecipeRecommendation {
   fitReasons: string[];
   riskAlerts: string[];
   nutritionSummary: string;
+  ingredients?: Array<{ name: string; quantity: string; imageUrl?: string }>;
   extraIngredients: string[];
   canCookWithCurrentIngredients?: boolean;
   cookingVideo?: RecipeCookingVideo | null;

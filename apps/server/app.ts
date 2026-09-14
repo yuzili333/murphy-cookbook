@@ -295,6 +295,11 @@ function sanitizeRecipeDetailInput(recipe: unknown): Partial<RecipeDetailRecipeI
     fitReasons: Array.isArray(candidate.fitReasons) ? candidate.fitReasons.map(String) : undefined,
     riskAlerts: Array.isArray(candidate.riskAlerts) ? candidate.riskAlerts.map(String) : undefined,
     nutritionSummary: typeof candidate.nutritionSummary === 'string' ? candidate.nutritionSummary : undefined,
+    ingredients: Array.isArray(candidate.ingredients)
+      ? candidate.ingredients
+          .filter((item) => Boolean(item && typeof item.name === 'string'))
+          .map((item) => ({ name: String(item.name), quantity: typeof item.quantity === 'string' ? item.quantity : '' }))
+      : undefined,
     extraIngredients: Array.isArray(candidate.extraIngredients) ? candidate.extraIngredients.map(String) : undefined,
     canCookWithCurrentIngredients:
       typeof candidate.canCookWithCurrentIngredients === 'boolean'

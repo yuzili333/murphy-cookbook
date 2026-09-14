@@ -16,7 +16,7 @@ test('ModelRouter routes simple recipe recommendation to fast model', () => {
   assert.deepEqual(route.fallbackModels, []);
   assert.equal(route.enableThinking, false);
   assert.equal(route.stream, false);
-  assert.equal(route.maxTokens, 520);
+  assert.equal(route.maxTokens, 760);
 });
 
 test('ModelRouter keeps complex recipe recommendation on fast model', () => {
@@ -36,7 +36,7 @@ test('ModelRouter keeps complex recipe recommendation on fast model', () => {
   assert.deepEqual(route.fallbackModels, []);
   assert.equal(route.enableThinking, false);
   assert.equal(route.stream, false);
-  assert.equal(route.maxTokens, 520);
+  assert.equal(route.maxTokens, 760);
 });
 
 test('ModelRouter routes recipe steps to fast model without slow fallback', () => {

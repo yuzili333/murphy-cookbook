@@ -1,0 +1,416 @@
+import MurphyIntents
+import SwiftData
+import XCTest
+
+@testable import MurphyCore
+
+private final class StubURLProtocol: URLProtocol, @unchecked Sendable {
+  nonisolated(unsafe) static var handler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
+
+  override class func canInit(with request: URLRequest) -> Bool { true }
+  override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+  override func startLoading() {
+    guard let handler = Self.handler else {
+      client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
+      return
+    }
+    do {
+      let (response, data) = try handler(request)
+      client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+      client?.urlProtocol(self, didLoad: data)
+      client?.urlProtocolDidFinishLoading(self)
+    } catch {
+      client?.urlProtocol(self, didFailWithError: error)
+    }
+  }
+
+  override func stopLoading() {}
+}
+
+private func bodyData(from request: URLRequest) -> Data? {
+  if let body = request.httpBody { return body }
+  guard let stream = request.httpBodyStream else { return nil }
+
+  stream.open()
+  defer { stream.close() }
+  var data = Data()
+  var buffer = [UInt8](repeating: 0, count: 4_096)
+  while stream.hasBytesAvailable {
+    let count = stream.read(&buffer, maxLength: buffer.count)
+    if count < 0 { return nil }
+    if count == 0 { break }
+    data.append(buffer, count: count)
+  }
+  return data
+}
+
+final class MurphyCoreTests: XCTestCase {
+  override func tearDown() {
+    StubURLProtocol.handler = nil
+    super.tearDown()
+  }
+
+  private func makeClient() -> APIClient {
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.protocolClasses = [StubURLProtocol.self]
+    return APIClient(
+      baseURL: URL(string: "https://example.test/api/v1")!,
+      session: URLSession(configuration: configuration))
+  }
+
+  func testSSEParserHandlesSplitPackets() throws {
+    var parser = SSEParser()
+    let first = try parser.append(Data("data: {\"type\":\"text-delta\",\"id\":\"1\",\"del".utf8))
+    XCTAssertTrue(first.isEmpty)
+
+    let second = try parser.append(Data("ta\":\"你好\"}\n\ndata: {\"type\":\"finish\"}\n\n".utf8))
+    XCTAssertEqual(second.count, 2)
+    XCTAssertEqual(second.first?.delta, "你好")
+    XCTAssertEqual(second.last?.type, "finish")
+  }
+
+  func testRecommendationPayloadDecodesFromStreamCardData() throws {
+    let json = """
+      {
+        "recipes": [{
+          "id": "recipe_1",
+          "name": "番茄炒蛋",
+          "englishName": "Tomato Eggs",
+          "estimatedTimeMinutes": 20,
+          "riskAlerts": ["热锅需要家长协助"]
+        }],
+        "sortBy": "balanced"
+      }
+      """
+    let response = try JSONDecoder().decode(RecommendationResponse.self, from: Data(json.utf8))
+    XCTAssertEqual(response.recipes.first?.name, "番茄炒蛋")
+    XCTAssertEqual(response.recipes.first?.estimatedTimeMinutes, 20)
+  }
+
+  func testLegacyChatMessageDefaultsToCompleteDelivery() throws {
+    let data = Data(
+      #"{"id":"legacy","role":"assistant","text":"你好","createdAt":0,"ingredients":[],"recipes":[]}"#
+        .utf8)
+    let message = try JSONDecoder().decode(ChatMessage.self, from: data)
+    XCTAssertNil(message.deliveryState)
+    XCTAssertEqual(message.effectiveDeliveryState, .complete)
+  }
+
+  func testAPIErrorEnvelopeMapsStatusCodeAndMessage() async throws {
+    StubURLProtocol.handler = { request in
+      XCTAssertEqual(request.url?.path, "/api/v1/ingredients/parse-text")
+      let response = HTTPURLResponse(
+        url: request.url!, statusCode: 422, httpVersion: nil, headerFields: nil)!
+      let body = Data(#"{"error":{"code":"INVALID_INPUT","message":"请输入食材"}}"#.utf8)
+      return (response, body)
+    }
+
+    do {
+      _ = try await makeClient().parseIngredients(text: "")
+      XCTFail("Expected APIError")
+    } catch let error as APIError {
+      XCTAssertEqual(error.status, 422)
+      XCTAssertEqual(error.code, "INVALID_INPUT")
+      XCTAssertEqual(error.message, "请输入食材")
+    }
+  }
+
+  func testConnectionFailureMapsToAgentServiceError() async throws {
+    StubURLProtocol.handler = { _ in throw URLError(.cannotConnectToHost) }
+
+    do {
+      _ = try await makeClient().parseIngredients(text: "番茄")
+      XCTFail("Expected APIError")
+    } catch let error as APIError {
+      XCTAssertEqual(error.code, "NETWORK_UNAVAILABLE")
+      XCTAssertTrue(error.message.contains("无法连接智能体服务"))
+    }
+  }
+
+  func testMultipartImageRequestContainsFileAndBoundary() async throws {
+    StubURLProtocol.handler = { request in
+      let contentType = try XCTUnwrap(request.value(forHTTPHeaderField: "Content-Type"))
+      XCTAssertTrue(contentType.hasPrefix("multipart/form-data; boundary=MurphyBoundary-"))
+      let body = try XCTUnwrap(bodyData(from: request))
+      let bodyText = String(decoding: body, as: UTF8.self)
+      XCTAssertTrue(bodyText.contains("filename=\"lunch.jpg\""))
+      XCTAssertTrue(bodyText.contains("Content-Type: image/jpeg"))
+      let response = HTTPURLResponse(
+        url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+      return (
+        response,
+        Data(
+          #"{"data":{"ingredients":[{"id":"i1","name":"番茄","quantity":"2个","source":"image"}]}}"#
+            .utf8)
+      )
+    }
+
+    let ingredients = try await makeClient().recognizeImage(
+      data: Data("jpeg-fixture".utf8),
+      mimeType: "image/jpeg",
+      filename: "lunch.jpg"
+    )
+    XCTAssertEqual(ingredients.map(\.name), ["番茄"])
+  }
+
+  func testUploadLargerThanTwentyFiveMegabytesIsRejectedBeforeNetworking() async {
+    let tooLarge = Data(count: APIClient.maximumUploadBytes + 1)
+    do {
+      _ = try await makeClient().recognizeImage(
+        data: tooLarge, mimeType: "image/jpeg", filename: "large.jpg")
+      XCTFail("Expected size validation")
+    } catch let error as APIError {
+      XCTAssertEqual(error.code, "IMAGE_TOO_LARGE")
+    } catch {
+      XCTFail("Unexpected error: \(error)")
+    }
+  }
+
+  @MainActor
+  func testChatRepositoryKeepsThirtyNewestSessionsAndFortyMessages() throws {
+    let persistence = try PersistenceController(inMemory: true)
+    for index in 0..<32 {
+      let messages = (0..<45).map { ChatMessage(role: .user, text: "\($0)") }
+      let session = ChatSession(
+        id: "session_\(index)",
+        title: "Session \(index)",
+        updatedAt: Date(timeIntervalSince1970: TimeInterval(index)),
+        messages: messages
+      )
+      try persistence.chats.save(session)
+    }
+    let sessions = try persistence.chats.load()
+    XCTAssertEqual(sessions.count, 30)
+    XCTAssertEqual(sessions.first?.id, "session_31")
+    XCTAssertEqual(sessions.first?.messages.count, 40)
+  }
+
+  @MainActor
+  func testFavoriteRepositoryTogglesRecipe() throws {
+    let persistence = try PersistenceController(inMemory: true)
+    let recipe = RecipeSummary(id: "recipe_1", name: "番茄炒蛋")
+    var favorites = try persistence.favorites.toggle(recipe: recipe, sessionID: "session_1")
+    XCTAssertEqual(favorites.map(\.id), ["recipe_1"])
+    favorites = try persistence.favorites.toggle(recipe: recipe, sessionID: "session_1")
+    XCTAssertTrue(favorites.isEmpty)
+  }
+
+  @MainActor
+  func testExpiredCacheIsNotReturned() throws {
+    let persistence = try PersistenceController(inMemory: true)
+    try persistence.cache.set("value", for: "key", kind: "test")
+    try persistence.cache.removeExpired(now: .distantFuture)
+    let value: String? = try persistence.cache.value(for: "key", kind: "test", as: String.self)
+    XCTAssertNil(value)
+  }
+
+  @MainActor
+  func testOpeningFavoriteSwitchesSessionAndSelectsRecipe() throws {
+    let persistence = try PersistenceController(inMemory: true)
+    let defaults = UserDefaults(suiteName: "MurphyCoreTests.\(UUID().uuidString)")!
+    let model = AppModel(
+      api: APIClient(baseURL: URL(string: "https://example.test/api/v1")!),
+      persistence: persistence,
+      defaults: defaults
+    )
+    let recipe = RecipeSummary(id: "recipe_1", name: "番茄炒蛋")
+    let first = ChatSession(id: "first", title: "First")
+    let second = ChatSession(
+      id: "second", title: "Second",
+      messages: [
+        ChatMessage(role: .assistant, text: "recipe", recipes: [recipe])
+      ])
+    model.sessions = [first, second]
+    model.activeSessionID = first.id
+    model.openFavorite(FavoriteRecipe(recipe: recipe, sessionID: second.id))
+
+    XCTAssertEqual(model.activeSessionID, second.id)
+    XCTAssertEqual(model.selectedRecipeID, recipe.id)
+  }
+
+  @MainActor
+  func testLanguageAndPronunciationPersistAcrossModelRecreation() throws {
+    let persistence = try PersistenceController(inMemory: true)
+    let defaults = UserDefaults(suiteName: "MurphyCoreTests.\(UUID().uuidString)")!
+    let first = AppModel(
+      api: APIClient(baseURL: URL(string: "https://example.test/api/v1")!),
+      persistence: persistence,
+      defaults: defaults
+    )
+    first.setLocale(.en)
+    first.setPronunciationEnabled(false)
+
+    let restored = AppModel(
+      api: APIClient(baseURL: URL(string: "https://example.test/api/v1")!),
+      persistence: persistence,
+      defaults: defaults
+    )
+    XCTAssertEqual(restored.locale, .en)
+    XCTAssertFalse(restored.pronunciationEnabled)
+  }
+
+  @MainActor
+  func testRecommendationCacheKeyIncludesSettings() throws {
+    let persistence = try PersistenceController(inMemory: true)
+    let defaults = UserDefaults(suiteName: "MurphyCoreTests.\(UUID().uuidString)")!
+    let model = AppModel(
+      api: APIClient(baseURL: URL(string: "https://example.test/api/v1")!),
+      persistence: persistence,
+      defaults: defaults
+    )
+    let ingredients = [Ingredient(name: "番茄")]
+    let original = model.recommendationCacheKey(ingredients)
+    model.setLocale(.en)
+    let english = model.recommendationCacheKey(ingredients)
+    model.setPronunciationEnabled(false)
+    let withoutPinyin = model.recommendationCacheKey(ingredients)
+
+    XCTAssertNotEqual(original, english)
+    XCTAssertNotEqual(english, withoutPinyin)
+  }
+
+  @MainActor
+  func testSeasonalSuggestionCreatesIngredientConfirmationMessages() throws {
+    let persistence = try PersistenceController(inMemory: true)
+    let defaults = UserDefaults(suiteName: "MurphyCoreTests.\(UUID().uuidString)")!
+    let model = AppModel(
+      api: APIClient(baseURL: URL(string: "https://example.test/api/v1")!),
+      persistence: persistence,
+      defaults: defaults
+    )
+    model.createConversation()
+
+    model.selectSeasonalSuggestion(SeasonalSuggestion(name: "南瓜", reason: "香甜好做"))
+
+    XCTAssertEqual(model.activeIngredients.map(\.name), ["南瓜"])
+    XCTAssertEqual(model.activeSession?.title, "南瓜")
+    XCTAssertEqual(model.activeSession?.messages.suffix(2).first?.role, .user)
+    XCTAssertEqual(model.activeSession?.messages.last?.ingredients.map(\.name), ["南瓜"])
+  }
+
+  func testRecipeMarkdownComposerProvidesStructuredFallback() {
+    let recipe = RecipeSummary(
+      id: "recipe_1",
+      name: "番茄炒蛋",
+      estimatedTimeMinutes: 20,
+      riskAlerts: ["热锅请家长操作"]
+    )
+    let markdown = RecipeMarkdownComposer.summary(recipe, locale: .zh)
+    XCTAssertTrue(markdown.contains("## 番茄炒蛋"))
+    XCTAssertTrue(markdown.contains("安全提醒"))
+  }
+
+  @MainActor
+  func testOnlyPreparedRecipesExposeVideoAction() throws {
+    let persistence = try PersistenceController(inMemory: true)
+    let model = AppModel(
+      api: APIClient(baseURL: URL(string: "https://example.test/api/v1")!),
+      persistence: persistence
+    )
+
+    XCTAssertTrue(model.hasConfiguredVideo(for: RecipeSummary(id: "tomato", name: " 番茄炒蛋 ")))
+    XCTAssertTrue(model.hasConfiguredVideo(for: RecipeSummary(id: "chicken", name: "凉拌手撕鸡")))
+    XCTAssertFalse(model.hasConfiguredVideo(for: RecipeSummary(id: "no-video", name: "番茄鸡蛋面")))
+  }
+
+  @MainActor
+  func testRecipeDetailStreamsInlineWithoutAppendingChatMessage() async throws {
+    StubURLProtocol.handler = { request in
+      XCTAssertEqual(request.url?.path, "/api/v1/recipes/detail/stream")
+      let response = HTTPURLResponse(
+        url: request.url!, statusCode: 200, httpVersion: nil,
+        headerFields: ["Content-Type": "text/event-stream"]
+      )!
+      let body = """
+        data: {"type":"text-delta","id":"1","delta":"## 烹饪步骤\\n"}
+
+        data: {"type":"card","id":"2","cardType":"recipe-detail","props":{"data":{"id":"recipe_1","name":"番茄炒蛋","prepTimeMinutes":5,"cookTimeMinutes":10,"ingredients":[{"name":"番茄","quantity":"2个"}],"steps":[{"id":"step_1","title":"准备","description":"洗净番茄","tip":"轻轻洗","riskLevel":"low","requiresParentAssist":false},{"id":"step_2","title":"切配","description":"切好番茄","tip":"大小均匀","riskLevel":"medium","requiresParentAssist":true},{"id":"step_3","title":"炒蛋","description":"炒熟鸡蛋","tip":"刚凝固即可","riskLevel":"high","requiresParentAssist":true},{"id":"step_4","title":"炒番茄","description":"炒出汤汁","tip":"中小火翻炒","riskLevel":"high","requiresParentAssist":true},{"id":"step_5","title":"合炒","description":"拌匀装盘","tip":"均匀裹汁","riskLevel":"medium","requiresParentAssist":true}]}}}
+
+        data: {"type":"finish","id":"3"}
+
+        """
+      return (response, Data(body.utf8))
+    }
+
+    let persistence = try PersistenceController(inMemory: true)
+    let model = AppModel(api: makeClient(), persistence: persistence)
+    let recipe = RecipeSummary(id: "recipe_1", name: "番茄炒蛋")
+    let session = ChatSession(
+      id: "session_1",
+      ingredients: [Ingredient(name: "番茄")],
+      messages: [ChatMessage(role: .assistant, text: "推荐", recipes: [recipe])]
+    )
+    model.sessions = [session]
+    model.activeSessionID = session.id
+    let originalMessageCount = session.messages.count
+
+    model.loadDetail(for: recipe)
+    for _ in 0..<100 where model.recipeDetailStates[recipe.id] != .complete {
+      try await Task.sleep(for: .milliseconds(20))
+    }
+
+    XCTAssertEqual(model.activeSession?.messages.count, originalMessageCount)
+    XCTAssertEqual(model.recipeDetails[recipe.id]?.steps.first?.title, "准备")
+    XCTAssertEqual(model.recipeDetailStates[recipe.id], .complete)
+  }
+
+  @MainActor
+  func testRecipeDetailCacheKeyIncludesPromptRecipeIngredientsAndPreferences() throws {
+    let persistence = try PersistenceController(inMemory: true)
+    let defaults = UserDefaults(suiteName: #function)!
+    defaults.removePersistentDomain(forName: #function)
+    let model = AppModel(
+      api: makeClient(),
+      persistence: persistence,
+      defaults: defaults
+    )
+    let recipe = RecipeSummary(id: "recipe_1", name: " 番茄炒蛋 ")
+    let ingredients = [Ingredient(name: "番茄"), Ingredient(name: "鸡蛋")]
+    let original = model.recipeDetailCacheKey(recipe, ingredients: ingredients)
+
+    XCTAssertTrue(original.hasPrefix("guided-v4:番茄炒蛋:"))
+    XCTAssertNotEqual(
+      original,
+      model.recipeDetailCacheKey(
+        RecipeSummary(id: "recipe_2", name: "番茄鸡蛋面"),
+        ingredients: ingredients
+      )
+    )
+    XCTAssertNotEqual(
+      original,
+      model.recipeDetailCacheKey(recipe, ingredients: [Ingredient(name: "番茄")])
+    )
+
+    model.setPronunciationEnabled(!model.pronunciationEnabled)
+    XCTAssertNotEqual(original, model.recipeDetailCacheKey(recipe, ingredients: ingredients))
+  }
+
+  func testFindRecipesIntentQueuesForegroundRoute() async throws {
+    _ = await IntentHandoffStore.shared.consumeRoutes()
+    let intent = FindRecipesIntent()
+    intent.ingredients = "番茄 鸡蛋"
+    intent.locale = .chinese
+    _ = try await intent.perform()
+    let routes = await IntentHandoffStore.shared.consumeRoutes()
+    XCTAssertEqual(routes, [.findRecipes(text: "番茄 鸡蛋", locale: .zh)])
+  }
+
+  func testOpenSavedRecipeIntentQueuesRecipeRoute() async throws {
+    _ = await IntentHandoffStore.shared.consumeRoutes()
+    let intent = OpenSavedRecipeIntent()
+    intent.recipe = RecipeEntity(id: "recipe_1", name: "番茄炒蛋")
+    _ = try await intent.perform()
+    let routes = await IntentHandoffStore.shared.consumeRoutes()
+    XCTAssertEqual(routes, [.openRecipe(id: "recipe_1")])
+  }
+
+  func testAddIngredientsIntentRejectsEmptyInputWithoutQueueingRoute() async throws {
+    _ = await IntentHandoffStore.shared.consumeRoutes()
+    let intent = AddIngredientsIntent()
+    intent.ingredients = "   "
+    _ = try await intent.perform()
+    let routes = await IntentHandoffStore.shared.consumeRoutes()
+    XCTAssertTrue(routes.isEmpty)
+  }
+}

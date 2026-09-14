@@ -1,0 +1,1209 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		01F7773378E71801F280A6D5 /* MurphyCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0F1664E015459339F514B8B3 /* MurphyCore.framework */; };
+		0D6F3889555F59EC764BBF5B /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 244791C5AC915FE219C93428 /* Models.swift */; };
+		0EDD3581D80AC5A14B6F587A /* SwiftUIX in Frameworks */ = {isa = PBXBuildFile; productRef = 4D37F2F12BB0998C72BA80AA /* SwiftUIX */; };
+		11FB1B228389A11FB453286C /* storyboard_04_image_en.png in Resources */ = {isa = PBXBuildFile; fileRef = 3F5DA33E183E4E1DC39AEEF7 /* storyboard_04_image_en.png */; };
+		1A300CB18861EF2F95B246A4 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B8CD92EB70D7758B33010EB /* SidebarView.swift */; };
+		21D1F7B9A6BBCBB813A7DE5F /* MurphyCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6B9A577D70204568C1DC688 /* MurphyCoreTests.swift */; };
+		2481A44AE1E5EDE59DD07AC2 /* SeasonalIngredientPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54A663E84302406951D63F1E /* SeasonalIngredientPalette.swift */; };
+		28218440AACAC8983556BBA1 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C417D43ED02B4A557114C11C /* Theme.swift */; };
+		293730C3FD339EF1E515EE62 /* cookbook-cover.png in Resources */ = {isa = PBXBuildFile; fileRef = 1FC4D15AB061412BE6F14FC9 /* cookbook-cover.png */; };
+		29A905C3D860A07C56AA4697 /* storyboard_05_image_en.png in Resources */ = {isa = PBXBuildFile; fileRef = 320EB021E7B52EF8C78D0636 /* storyboard_05_image_en.png */; };
+		460B427F834A7008FE43FE70 /* SwiftStreamingMarkdown in Frameworks */ = {isa = PBXBuildFile; productRef = E259C51AE0F7B50DEADDA3FE /* SwiftStreamingMarkdown */; };
+		46CC27AD736AB2DBF037090C /* AgentMessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB85CB4C55D923EC364B56B0 /* AgentMessageView.swift */; };
+		48BE9C9D1477901674C2D0E5 /* draft.json in Resources */ = {isa = PBXBuildFile; fileRef = F382B12770951CF2929B9451 /* draft.json */; };
+		4F5CE019636F37502A92EA4E /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 695914CFAC7236C1B0C8B0EF /* Persistence.swift */; };
+		4F9860225326C6A2DD03ABBA /* ExyteMessageAdapterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21E650AD58AF82FBA79C59E /* ExyteMessageAdapterTests.swift */; };
+		510AA8D916BC46EC95081BC6 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E159E296DDB90AABA549374 /* AppModel.swift */; };
+		67DF040180084E2A5DFEC264 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2B124842BD2811AC84EA89E3 /* Assets.xcassets */; };
+		67E460282147820DB8571997 /* IngredientEmojiCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBF82F3E06D2ECDC771AC6D9 /* IngredientEmojiCatalog.swift */; };
+		747DB03DED5878E628C49E0E /* MurphyIntents.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 750A75A08997720E1D9EA5C5 /* MurphyIntents.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		7C3C263334AFC58697C2F018 /* MurphyCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0F1664E015459339F514B8B3 /* MurphyCore.framework */; };
+		7E57B4568C16202954296469 /* IngredientKnowledgeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C5541F05DCC5B1700C12690 /* IngredientKnowledgeView.swift */; };
+		8A785B49DD5821080926DE07 /* IngredientEmoji.swift in Sources */ = {isa = PBXBuildFile; fileRef = D187E830B5B23B9213DD2B40 /* IngredientEmoji.swift */; };
+		8CA61D5C5225DBE76D7D21FC /* MediaServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63C91E749110F707A743A022 /* MediaServices.swift */; };
+		8CB535E9D7CD421A26AFD80D /* AgentMarkdownSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFCECAB8B58EC7B3CB6B87BC /* AgentMarkdownSource.swift */; };
+		8FD30D18A17198B76B2FA0C9 /* MurphyIntents.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 750A75A08997720E1D9EA5C5 /* MurphyIntents.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		905FA5C2614D0D2E48CA47D4 /* RecipeSupportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7827877DE2B693DF63197B0 /* RecipeSupportViews.swift */; };
+		9A9D5EBEE43D310BCC733B21 /* storyboard_06_image.png in Resources */ = {isa = PBXBuildFile; fileRef = 43F265D1B57E888AE5FE574C /* storyboard_06_image.png */; };
+		9CB8E15DB8396CA141C15254 /* MurphyIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 750A75A08997720E1D9EA5C5 /* MurphyIntents.framework */; };
+		9D3A9080CFAF0CF06F6FD2F2 /* RecipeMarkdownComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5068526AFB3A84D67A0109C /* RecipeMarkdownComposer.swift */; };
+		9EF61322FF4035168FCEA504 /* MurphyCookbookUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38A9B4C24260CE1E5CAD05A6 /* MurphyCookbookUITests.swift */; };
+		A28B6B21F425F45FE508C97E /* ExyteMessageAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BFD4EA3AEB699106498F9BB /* ExyteMessageAdapter.swift */; };
+		A4BE10983E290157F8EE1743 /* MurphyCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0F1664E015459339F514B8B3 /* MurphyCore.framework */; };
+		A84D913E55C49185B7007D06 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 554E32B3BF265704279E4C0B /* OnboardingView.swift */; };
+		AA6EA367D897D82272C1D9E3 /* RecipePronunciation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A7E918BB1F47E89D0976B06 /* RecipePronunciation.swift */; };
+		AE30F61F97AF562E1F7B27EA /* storyboard_01_image.png in Resources */ = {isa = PBXBuildFile; fileRef = 8CD44F41493C608725B6C51D /* storyboard_01_image.png */; };
+		B11344EBF5ADEAF2F4B78E15 /* ExyteChat in Frameworks */ = {isa = PBXBuildFile; productRef = 1DFD5EA2D440C60DC1BFBA26 /* ExyteChat */; };
+		B72CF774733D7130E8D6999E /* RecipeMessageViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A58725BFC7B1ECEF4C31D0 /* RecipeMessageViews.swift */; };
+		BE871207D6734C0D13008856 /* MurphyCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 0F1664E015459339F514B8B3 /* MurphyCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		C9E1D58514E55B617FB8A8C9 /* MurphyIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 750A75A08997720E1D9EA5C5 /* MurphyIntents.framework */; };
+		CA6C3A1FF49393B31E59B184 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B86A0D5013C0D60623F5E330 /* APIClient.swift */; };
+		CB74AF88D5D0EE9C9C591C21 /* MurphyCookbookApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9328A2A1BC9D766C4B2AAA36 /* MurphyCookbookApp.swift */; };
+		D057A26F28E00F098F611EF2 /* storyboard_03_image.png in Resources */ = {isa = PBXBuildFile; fileRef = 620DC8311DB5C1831BFDDBE0 /* storyboard_03_image.png */; };
+		D11C1D230B8340448C326C8F /* cookbook-cover-en.png in Resources */ = {isa = PBXBuildFile; fileRef = 0048F297A02288EB0E5AF69B /* cookbook-cover-en.png */; };
+		D79E71E4491629B8FBF8E636 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E5F8E551663D2741AF54958 /* RootView.swift */; };
+		E014A7957706DA0B531797AE /* AgentComposerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C2770D5FD82F461834E3FFB /* AgentComposerView.swift */; };
+		E1A7D1C680930E5F735B0601 /* storyboard_04_image.png in Resources */ = {isa = PBXBuildFile; fileRef = BFD3A0F0B4A3E4215484D7DF /* storyboard_04_image.png */; };
+		E589555FB7F8FCAEE2496D07 /* MurphyAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFB49D8DE42EB8162D2B6DF /* MurphyAppIntents.swift */; };
+		E6350CBB6B1717BC33DA65B0 /* storyboard_03_image_en.png in Resources */ = {isa = PBXBuildFile; fileRef = 4DE0581ECE1D660EC9B07309 /* storyboard_03_image_en.png */; };
+		EA6ADC0A90D2D3F7CD31F8DA /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 439112BB63625524851E586E /* SettingsView.swift */; };
+		F7858D5632A58FABDA34690E /* AgentChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9841A499074C0364C2E1C85 /* AgentChatView.swift */; };
+		F94725619870990F1850FE86 /* storyboard_02_image_en.png in Resources */ = {isa = PBXBuildFile; fileRef = 9D3A9604DAEEBD3FEC518A07 /* storyboard_02_image_en.png */; };
+		F95D2BE7C8BA0006DBA4FBB3 /* storyboard_05_image.png in Resources */ = {isa = PBXBuildFile; fileRef = F54ED88929F329AAF64622D4 /* storyboard_05_image.png */; };
+		FC3BF5EE6AC14A83CE0C3EBA /* storyboard_02_image.png in Resources */ = {isa = PBXBuildFile; fileRef = 62D265CBAF7B1538E4CAA9FB /* storyboard_02_image.png */; };
+		FE44BD806A18B84791574EF3 /* MurphyCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 0F1664E015459339F514B8B3 /* MurphyCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		26627CA74451E5D441607AFA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ACDD79743052ECAF1E18FF8C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8CAF7143F67B24791AEC658C;
+			remoteInfo = MurphyCore;
+		};
+		31F75A1166083200528970FC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ACDD79743052ECAF1E18FF8C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FF6A67A4E215C7F3A59A5961;
+			remoteInfo = MurphyIntents;
+		};
+		3E56A474BBCECC1D113FD449 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ACDD79743052ECAF1E18FF8C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D7D75B7494C36439F263FF6F;
+			remoteInfo = MurphyCookbook;
+		};
+		54C5FD988A4F78A255A08284 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ACDD79743052ECAF1E18FF8C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D7D75B7494C36439F263FF6F;
+			remoteInfo = MurphyCookbook;
+		};
+		A8FA73E92FB5641EF6B44FC2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ACDD79743052ECAF1E18FF8C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8CAF7143F67B24791AEC658C;
+			remoteInfo = MurphyCore;
+		};
+		AAF2E6840ABEA999376B23E7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ACDD79743052ECAF1E18FF8C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8CAF7143F67B24791AEC658C;
+			remoteInfo = MurphyCore;
+		};
+		FB71739618324B06F9FBB5DC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ACDD79743052ECAF1E18FF8C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FF6A67A4E215C7F3A59A5961;
+			remoteInfo = MurphyIntents;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		79935063E5E4306F795C5B97 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				FE44BD806A18B84791574EF3 /* MurphyCore.framework in Embed Frameworks */,
+				8FD30D18A17198B76B2FA0C9 /* MurphyIntents.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C6ACB955CE8C326EC224D3BF /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				BE871207D6734C0D13008856 /* MurphyCore.framework in Embed Frameworks */,
+				747DB03DED5878E628C49E0E /* MurphyIntents.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0048F297A02288EB0E5AF69B /* cookbook-cover-en.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "cookbook-cover-en.png"; path = "../../../frontend/public/cookbook-cover-en.png"; sourceTree = "<group>"; };
+		0F1664E015459339F514B8B3 /* MurphyCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = MurphyCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		1A7E918BB1F47E89D0976B06 /* RecipePronunciation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipePronunciation.swift; sourceTree = "<group>"; };
+		1FC4D15AB061412BE6F14FC9 /* cookbook-cover.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "cookbook-cover.png"; path = "../../../frontend/public/cookbook-cover.png"; sourceTree = "<group>"; };
+		244791C5AC915FE219C93428 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		2449591AEA46214A51E8C423 /* MurphyCookbookTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MurphyCookbookTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		2B124842BD2811AC84EA89E3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2C5541F05DCC5B1700C12690 /* IngredientKnowledgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientKnowledgeView.swift; sourceTree = "<group>"; };
+		318213E5BD1764472232BA8D /* MurphyCookbookUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MurphyCookbookUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		320EB021E7B52EF8C78D0636 /* storyboard_05_image_en.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = storyboard_05_image_en.png; sourceTree = "<group>"; };
+		38A9B4C24260CE1E5CAD05A6 /* MurphyCookbookUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MurphyCookbookUITests.swift; sourceTree = "<group>"; };
+		3F5DA33E183E4E1DC39AEEF7 /* storyboard_04_image_en.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = storyboard_04_image_en.png; sourceTree = "<group>"; };
+		439112BB63625524851E586E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		43F265D1B57E888AE5FE574C /* storyboard_06_image.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = storyboard_06_image.png; sourceTree = "<group>"; };
+		4DE0581ECE1D660EC9B07309 /* storyboard_03_image_en.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = storyboard_03_image_en.png; sourceTree = "<group>"; };
+		54A663E84302406951D63F1E /* SeasonalIngredientPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonalIngredientPalette.swift; sourceTree = "<group>"; };
+		554E32B3BF265704279E4C0B /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		5E07D7A16E7D813D64AF0679 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		620DC8311DB5C1831BFDDBE0 /* storyboard_03_image.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = storyboard_03_image.png; sourceTree = "<group>"; };
+		62D265CBAF7B1538E4CAA9FB /* storyboard_02_image.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = storyboard_02_image.png; sourceTree = "<group>"; };
+		63C91E749110F707A743A022 /* MediaServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaServices.swift; sourceTree = "<group>"; };
+		6720DE4992199ECCD02A3731 /* SwiftStreamingMarkdown */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SwiftStreamingMarkdown; path = Packages/SwiftStreamingMarkdown; sourceTree = SOURCE_ROOT; };
+		695914CFAC7236C1B0C8B0EF /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
+		6C2770D5FD82F461834E3FFB /* AgentComposerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentComposerView.swift; sourceTree = "<group>"; };
+		6E159E296DDB90AABA549374 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		750A75A08997720E1D9EA5C5 /* MurphyIntents.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = MurphyIntents.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		7B8CD92EB70D7758B33010EB /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
+		7E5F8E551663D2741AF54958 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		8BFD4EA3AEB699106498F9BB /* ExyteMessageAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExyteMessageAdapter.swift; sourceTree = "<group>"; };
+		8CD44F41493C608725B6C51D /* storyboard_01_image.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = storyboard_01_image.png; sourceTree = "<group>"; };
+		91A7DBD31F40BEB081B83615 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		9328A2A1BC9D766C4B2AAA36 /* MurphyCookbookApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MurphyCookbookApp.swift; sourceTree = "<group>"; };
+		9AFEC3077DDCEE325941DEBD /* MurphyCoreTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MurphyCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9D3A9604DAEEBD3FEC518A07 /* storyboard_02_image_en.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = storyboard_02_image_en.png; sourceTree = "<group>"; };
+		A21E650AD58AF82FBA79C59E /* ExyteMessageAdapterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExyteMessageAdapterTests.swift; sourceTree = "<group>"; };
+		A7827877DE2B693DF63197B0 /* RecipeSupportViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSupportViews.swift; sourceTree = "<group>"; };
+		A9841A499074C0364C2E1C85 /* AgentChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentChatView.swift; sourceTree = "<group>"; };
+		AFC59F3B3D3D648AE7E7C12A /* MurphyCookbook.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MurphyCookbook.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AFCECAB8B58EC7B3CB6B87BC /* AgentMarkdownSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentMarkdownSource.swift; sourceTree = "<group>"; };
+		B6B9A577D70204568C1DC688 /* MurphyCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MurphyCoreTests.swift; sourceTree = "<group>"; };
+		B86A0D5013C0D60623F5E330 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		BFD3A0F0B4A3E4215484D7DF /* storyboard_04_image.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = storyboard_04_image.png; sourceTree = "<group>"; };
+		C417D43ED02B4A557114C11C /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		C5068526AFB3A84D67A0109C /* RecipeMarkdownComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeMarkdownComposer.swift; sourceTree = "<group>"; };
+		CAFB49D8DE42EB8162D2B6DF /* MurphyAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MurphyAppIntents.swift; sourceTree = "<group>"; };
+		D187E830B5B23B9213DD2B40 /* IngredientEmoji.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientEmoji.swift; sourceTree = "<group>"; };
+		DB85CB4C55D923EC364B56B0 /* AgentMessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentMessageView.swift; sourceTree = "<group>"; };
+		F2A58725BFC7B1ECEF4C31D0 /* RecipeMessageViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeMessageViews.swift; sourceTree = "<group>"; };
+		F382B12770951CF2929B9451 /* draft.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = draft.json; sourceTree = "<group>"; };
+		F54ED88929F329AAF64622D4 /* storyboard_05_image.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = storyboard_05_image.png; sourceTree = "<group>"; };
+		FBF82F3E06D2ECDC771AC6D9 /* IngredientEmojiCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientEmojiCatalog.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7AB73E6977523B69CF92834E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4BE10983E290157F8EE1743 /* MurphyCore.framework in Frameworks */,
+				C9E1D58514E55B617FB8A8C9 /* MurphyIntents.framework in Frameworks */,
+				0EDD3581D80AC5A14B6F587A /* SwiftUIX in Frameworks */,
+				B11344EBF5ADEAF2F4B78E15 /* ExyteChat in Frameworks */,
+				460B427F834A7008FE43FE70 /* SwiftStreamingMarkdown in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7B9F351C9F5A84BA9BE3EB79 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7C3C263334AFC58697C2F018 /* MurphyCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EA716A027E7B80CCF115779D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				01F7773378E71801F280A6D5 /* MurphyCore.framework in Frameworks */,
+				9CB8E15DB8396CA141C15254 /* MurphyIntents.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		02DFD2E6DDE54D0B5AEF8EB6 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				617D029064CCAFDD3287379E /* Storyboard */,
+				2B124842BD2811AC84EA89E3 /* Assets.xcassets */,
+				0048F297A02288EB0E5AF69B /* cookbook-cover-en.png */,
+				1FC4D15AB061412BE6F14FC9 /* cookbook-cover.png */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		0B87CEB6624551D99FD62940 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				63C91E749110F707A743A022 /* MediaServices.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		3243B67B18B093728625389A /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				2C5541F05DCC5B1700C12690 /* IngredientKnowledgeView.swift */,
+				554E32B3BF265704279E4C0B /* OnboardingView.swift */,
+				A7827877DE2B693DF63197B0 /* RecipeSupportViews.swift */,
+				7E5F8E551663D2741AF54958 /* RootView.swift */,
+				439112BB63625524851E586E /* SettingsView.swift */,
+				7B8CD92EB70D7758B33010EB /* SidebarView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		3C8151225A61368AF246FF6C /* MurphyCookbook */ = {
+			isa = PBXGroup;
+			children = (
+				BDEE18617BE9CDBF1DEB9CA6 /* App */,
+				89EDE1F4837AA19A67E0D1F7 /* Chat */,
+				02DFD2E6DDE54D0B5AEF8EB6 /* Resources */,
+				0B87CEB6624551D99FD62940 /* Services */,
+				3243B67B18B093728625389A /* Views */,
+			);
+			path = MurphyCookbook;
+			sourceTree = "<group>";
+		};
+		3DC448349225899A61A397FA /* MurphyCoreTests */ = {
+			isa = PBXGroup;
+			children = (
+				B6B9A577D70204568C1DC688 /* MurphyCoreTests.swift */,
+			);
+			path = MurphyCoreTests;
+			sourceTree = "<group>";
+		};
+		43C3C40894A1D7880DEE0E62 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				6720DE4992199ECCD02A3731 /* SwiftStreamingMarkdown */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		617D029064CCAFDD3287379E /* Storyboard */ = {
+			isa = PBXGroup;
+			children = (
+				959EC8FECDD19733404AAC88 /* landing-page */,
+			);
+			name = Storyboard;
+			sourceTree = "<group>";
+		};
+		684B7A2EE13218B73F2ABF84 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AFC59F3B3D3D648AE7E7C12A /* MurphyCookbook.app */,
+				2449591AEA46214A51E8C423 /* MurphyCookbookTests.xctest */,
+				318213E5BD1764472232BA8D /* MurphyCookbookUITests.xctest */,
+				0F1664E015459339F514B8B3 /* MurphyCore.framework */,
+				9AFEC3077DDCEE325941DEBD /* MurphyCoreTests.xctest */,
+				750A75A08997720E1D9EA5C5 /* MurphyIntents.framework */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7F3011E6EF916B24D5990F2D /* MurphyCookbookTests */ = {
+			isa = PBXGroup;
+			children = (
+				A21E650AD58AF82FBA79C59E /* ExyteMessageAdapterTests.swift */,
+			);
+			path = MurphyCookbookTests;
+			sourceTree = "<group>";
+		};
+		83BBC2CC341E66625D83A65E /* MurphyIntents */ = {
+			isa = PBXGroup;
+			children = (
+				CAFB49D8DE42EB8162D2B6DF /* MurphyAppIntents.swift */,
+			);
+			path = MurphyIntents;
+			sourceTree = "<group>";
+		};
+		89EDE1F4837AA19A67E0D1F7 /* Chat */ = {
+			isa = PBXGroup;
+			children = (
+				A9841A499074C0364C2E1C85 /* AgentChatView.swift */,
+				6C2770D5FD82F461834E3FFB /* AgentComposerView.swift */,
+				AFCECAB8B58EC7B3CB6B87BC /* AgentMarkdownSource.swift */,
+				DB85CB4C55D923EC364B56B0 /* AgentMessageView.swift */,
+				8BFD4EA3AEB699106498F9BB /* ExyteMessageAdapter.swift */,
+				D187E830B5B23B9213DD2B40 /* IngredientEmoji.swift */,
+				FBF82F3E06D2ECDC771AC6D9 /* IngredientEmojiCatalog.swift */,
+				F2A58725BFC7B1ECEF4C31D0 /* RecipeMessageViews.swift */,
+				1A7E918BB1F47E89D0976B06 /* RecipePronunciation.swift */,
+				54A663E84302406951D63F1E /* SeasonalIngredientPalette.swift */,
+			);
+			path = Chat;
+			sourceTree = "<group>";
+		};
+		93D860DDDD9076C2800A0003 /* MurphyCookbookUITests */ = {
+			isa = PBXGroup;
+			children = (
+				38A9B4C24260CE1E5CAD05A6 /* MurphyCookbookUITests.swift */,
+			);
+			path = MurphyCookbookUITests;
+			sourceTree = "<group>";
+		};
+		959EC8FECDD19733404AAC88 /* landing-page */ = {
+			isa = PBXGroup;
+			children = (
+				F382B12770951CF2929B9451 /* draft.json */,
+				8CD44F41493C608725B6C51D /* storyboard_01_image.png */,
+				9D3A9604DAEEBD3FEC518A07 /* storyboard_02_image_en.png */,
+				62D265CBAF7B1538E4CAA9FB /* storyboard_02_image.png */,
+				4DE0581ECE1D660EC9B07309 /* storyboard_03_image_en.png */,
+				620DC8311DB5C1831BFDDBE0 /* storyboard_03_image.png */,
+				3F5DA33E183E4E1DC39AEEF7 /* storyboard_04_image_en.png */,
+				BFD3A0F0B4A3E4215484D7DF /* storyboard_04_image.png */,
+				320EB021E7B52EF8C78D0636 /* storyboard_05_image_en.png */,
+				F54ED88929F329AAF64622D4 /* storyboard_05_image.png */,
+				43F265D1B57E888AE5FE574C /* storyboard_06_image.png */,
+			);
+			name = "landing-page";
+			path = "../../../../design-image/landing-page";
+			sourceTree = "<group>";
+		};
+		9C72EB24BAB78638B96A49FA /* MurphyCore */ = {
+			isa = PBXGroup;
+			children = (
+				B86A0D5013C0D60623F5E330 /* APIClient.swift */,
+				6E159E296DDB90AABA549374 /* AppModel.swift */,
+				244791C5AC915FE219C93428 /* Models.swift */,
+				695914CFAC7236C1B0C8B0EF /* Persistence.swift */,
+				C5068526AFB3A84D67A0109C /* RecipeMarkdownComposer.swift */,
+			);
+			path = MurphyCore;
+			sourceTree = "<group>";
+		};
+		BDEE18617BE9CDBF1DEB9CA6 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				9328A2A1BC9D766C4B2AAA36 /* MurphyCookbookApp.swift */,
+				C417D43ED02B4A557114C11C /* Theme.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		E65CE135CA479B0D836A096D = {
+			isa = PBXGroup;
+			children = (
+				F5D5C108011E4D1E861F05EA /* Config */,
+				3C8151225A61368AF246FF6C /* MurphyCookbook */,
+				7F3011E6EF916B24D5990F2D /* MurphyCookbookTests */,
+				93D860DDDD9076C2800A0003 /* MurphyCookbookUITests */,
+				9C72EB24BAB78638B96A49FA /* MurphyCore */,
+				3DC448349225899A61A397FA /* MurphyCoreTests */,
+				83BBC2CC341E66625D83A65E /* MurphyIntents */,
+				43C3C40894A1D7880DEE0E62 /* Packages */,
+				684B7A2EE13218B73F2ABF84 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F5D5C108011E4D1E861F05EA /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				91A7DBD31F40BEB081B83615 /* Debug.xcconfig */,
+				5E07D7A16E7D813D64AF0679 /* Release.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		47FA2C5DCB8AFF417B9F32F5 /* MurphyCookbookTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0714FC6774223823C0B289A5 /* Build configuration list for PBXNativeTarget "MurphyCookbookTests" */;
+			buildPhases = (
+				624AB5559D529105CA415D6F /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2350B8B2EA72A7EF6F856BBC /* PBXTargetDependency */,
+			);
+			name = MurphyCookbookTests;
+			packageProductDependencies = (
+			);
+			productName = MurphyCookbookTests;
+			productReference = 2449591AEA46214A51E8C423 /* MurphyCookbookTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		4C94466F7554E023B097059E /* MurphyCookbookUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 686EB013A871C01DB3677A5F /* Build configuration list for PBXNativeTarget "MurphyCookbookUITests" */;
+			buildPhases = (
+				4EAAD985244AC8360E0EC650 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2FB023B31187575A9DC8AF4E /* PBXTargetDependency */,
+			);
+			name = MurphyCookbookUITests;
+			packageProductDependencies = (
+			);
+			productName = MurphyCookbookUITests;
+			productReference = 318213E5BD1764472232BA8D /* MurphyCookbookUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		8CAF7143F67B24791AEC658C /* MurphyCore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 79F76543062DB39B135CA9DA /* Build configuration list for PBXNativeTarget "MurphyCore" */;
+			buildPhases = (
+				1DAB95478110CF16126B854C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MurphyCore;
+			packageProductDependencies = (
+			);
+			productName = MurphyCore;
+			productReference = 0F1664E015459339F514B8B3 /* MurphyCore.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		968440582F5B149DC5E74BAB /* MurphyCoreTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 57CC67DF8374D66732134C7E /* Build configuration list for PBXNativeTarget "MurphyCoreTests" */;
+			buildPhases = (
+				F6F912AE3AF2E819D3621E96 /* Sources */,
+				EA716A027E7B80CCF115779D /* Frameworks */,
+				C6ACB955CE8C326EC224D3BF /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C56B0046DE12C2A8EE1E28D8 /* PBXTargetDependency */,
+				B279E3ED63EBC0E80B559D11 /* PBXTargetDependency */,
+			);
+			name = MurphyCoreTests;
+			packageProductDependencies = (
+			);
+			productName = MurphyCoreTests;
+			productReference = 9AFEC3077DDCEE325941DEBD /* MurphyCoreTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		D7D75B7494C36439F263FF6F /* MurphyCookbook */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9B9E7C8C81059106DCCF4EA2 /* Build configuration list for PBXNativeTarget "MurphyCookbook" */;
+			buildPhases = (
+				E6C6508EABF38417B01B4AA3 /* Sources */,
+				7ACDBB07171ED1ABD431BEB7 /* Resources */,
+				7AB73E6977523B69CF92834E /* Frameworks */,
+				79935063E5E4306F795C5B97 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				851C48BA6568E84E4491D53E /* PBXTargetDependency */,
+				56774A80216AC6C48B9B916A /* PBXTargetDependency */,
+			);
+			name = MurphyCookbook;
+			packageProductDependencies = (
+				4D37F2F12BB0998C72BA80AA /* SwiftUIX */,
+				1DFD5EA2D440C60DC1BFBA26 /* ExyteChat */,
+				E259C51AE0F7B50DEADDA3FE /* SwiftStreamingMarkdown */,
+			);
+			productName = MurphyCookbook;
+			productReference = AFC59F3B3D3D648AE7E7C12A /* MurphyCookbook.app */;
+			productType = "com.apple.product-type.application";
+		};
+		FF6A67A4E215C7F3A59A5961 /* MurphyIntents */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A573F669781CAC51329E5A1A /* Build configuration list for PBXNativeTarget "MurphyIntents" */;
+			buildPhases = (
+				4AAB09500208AFDD6FB3B861 /* Sources */,
+				7B9F351C9F5A84BA9BE3EB79 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3FA85E90377768FB3AA0F525 /* PBXTargetDependency */,
+			);
+			name = MurphyIntents;
+			packageProductDependencies = (
+			);
+			productName = MurphyIntents;
+			productReference = 750A75A08997720E1D9EA5C5 /* MurphyIntents.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		ACDD79743052ECAF1E18FF8C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					47FA2C5DCB8AFF417B9F32F5 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					4C94466F7554E023B097059E = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+						TestTargetID = D7D75B7494C36439F263FF6F;
+					};
+					8CAF7143F67B24791AEC658C = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					968440582F5B149DC5E74BAB = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					D7D75B7494C36439F263FF6F = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					FF6A67A4E215C7F3A59A5961 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 1734AFB8A63489DA8EA9A8A9 /* Build configuration list for PBXProject "MurphyCookbook" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E65CE135CA479B0D836A096D;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				8F14C434A932673B6569E1AB /* XCRemoteSwiftPackageReference "Chat" */,
+				F39D77F0CDADA1E383734DF8 /* XCRemoteSwiftPackageReference "SwiftUIX" */,
+				5004720930983ECCBAECDD9A /* XCLocalSwiftPackageReference "Packages/SwiftStreamingMarkdown" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 684B7A2EE13218B73F2ABF84 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8CAF7143F67B24791AEC658C /* MurphyCore */,
+				FF6A67A4E215C7F3A59A5961 /* MurphyIntents */,
+				D7D75B7494C36439F263FF6F /* MurphyCookbook */,
+				968440582F5B149DC5E74BAB /* MurphyCoreTests */,
+				47FA2C5DCB8AFF417B9F32F5 /* MurphyCookbookTests */,
+				4C94466F7554E023B097059E /* MurphyCookbookUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7ACDBB07171ED1ABD431BEB7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				67DF040180084E2A5DFEC264 /* Assets.xcassets in Resources */,
+				D11C1D230B8340448C326C8F /* cookbook-cover-en.png in Resources */,
+				293730C3FD339EF1E515EE62 /* cookbook-cover.png in Resources */,
+				48BE9C9D1477901674C2D0E5 /* draft.json in Resources */,
+				AE30F61F97AF562E1F7B27EA /* storyboard_01_image.png in Resources */,
+				FC3BF5EE6AC14A83CE0C3EBA /* storyboard_02_image.png in Resources */,
+				F94725619870990F1850FE86 /* storyboard_02_image_en.png in Resources */,
+				D057A26F28E00F098F611EF2 /* storyboard_03_image.png in Resources */,
+				E6350CBB6B1717BC33DA65B0 /* storyboard_03_image_en.png in Resources */,
+				E1A7D1C680930E5F735B0601 /* storyboard_04_image.png in Resources */,
+				11FB1B228389A11FB453286C /* storyboard_04_image_en.png in Resources */,
+				F95D2BE7C8BA0006DBA4FBB3 /* storyboard_05_image.png in Resources */,
+				29A905C3D860A07C56AA4697 /* storyboard_05_image_en.png in Resources */,
+				9A9D5EBEE43D310BCC733B21 /* storyboard_06_image.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1DAB95478110CF16126B854C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CA6C3A1FF49393B31E59B184 /* APIClient.swift in Sources */,
+				510AA8D916BC46EC95081BC6 /* AppModel.swift in Sources */,
+				0D6F3889555F59EC764BBF5B /* Models.swift in Sources */,
+				4F5CE019636F37502A92EA4E /* Persistence.swift in Sources */,
+				9D3A9080CFAF0CF06F6FD2F2 /* RecipeMarkdownComposer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4AAB09500208AFDD6FB3B861 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E589555FB7F8FCAEE2496D07 /* MurphyAppIntents.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4EAAD985244AC8360E0EC650 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9EF61322FF4035168FCEA504 /* MurphyCookbookUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		624AB5559D529105CA415D6F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4F9860225326C6A2DD03ABBA /* ExyteMessageAdapterTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E6C6508EABF38417B01B4AA3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F7858D5632A58FABDA34690E /* AgentChatView.swift in Sources */,
+				E014A7957706DA0B531797AE /* AgentComposerView.swift in Sources */,
+				8CB535E9D7CD421A26AFD80D /* AgentMarkdownSource.swift in Sources */,
+				46CC27AD736AB2DBF037090C /* AgentMessageView.swift in Sources */,
+				A28B6B21F425F45FE508C97E /* ExyteMessageAdapter.swift in Sources */,
+				8A785B49DD5821080926DE07 /* IngredientEmoji.swift in Sources */,
+				67E460282147820DB8571997 /* IngredientEmojiCatalog.swift in Sources */,
+				7E57B4568C16202954296469 /* IngredientKnowledgeView.swift in Sources */,
+				8CA61D5C5225DBE76D7D21FC /* MediaServices.swift in Sources */,
+				CB74AF88D5D0EE9C9C591C21 /* MurphyCookbookApp.swift in Sources */,
+				A84D913E55C49185B7007D06 /* OnboardingView.swift in Sources */,
+				B72CF774733D7130E8D6999E /* RecipeMessageViews.swift in Sources */,
+				AA6EA367D897D82272C1D9E3 /* RecipePronunciation.swift in Sources */,
+				905FA5C2614D0D2E48CA47D4 /* RecipeSupportViews.swift in Sources */,
+				D79E71E4491629B8FBF8E636 /* RootView.swift in Sources */,
+				2481A44AE1E5EDE59DD07AC2 /* SeasonalIngredientPalette.swift in Sources */,
+				EA6ADC0A90D2D3F7CD31F8DA /* SettingsView.swift in Sources */,
+				1A300CB18861EF2F95B246A4 /* SidebarView.swift in Sources */,
+				28218440AACAC8983556BBA1 /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F6F912AE3AF2E819D3621E96 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				21D1F7B9A6BBCBB813A7DE5F /* MurphyCoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2350B8B2EA72A7EF6F856BBC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D7D75B7494C36439F263FF6F /* MurphyCookbook */;
+			targetProxy = 54C5FD988A4F78A255A08284 /* PBXContainerItemProxy */;
+		};
+		2FB023B31187575A9DC8AF4E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D7D75B7494C36439F263FF6F /* MurphyCookbook */;
+			targetProxy = 3E56A474BBCECC1D113FD449 /* PBXContainerItemProxy */;
+		};
+		3FA85E90377768FB3AA0F525 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8CAF7143F67B24791AEC658C /* MurphyCore */;
+			targetProxy = AAF2E6840ABEA999376B23E7 /* PBXContainerItemProxy */;
+		};
+		56774A80216AC6C48B9B916A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FF6A67A4E215C7F3A59A5961 /* MurphyIntents */;
+			targetProxy = FB71739618324B06F9FBB5DC /* PBXContainerItemProxy */;
+		};
+		851C48BA6568E84E4491D53E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8CAF7143F67B24791AEC658C /* MurphyCore */;
+			targetProxy = A8FA73E92FB5641EF6B44FC2 /* PBXContainerItemProxy */;
+		};
+		B279E3ED63EBC0E80B559D11 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FF6A67A4E215C7F3A59A5961 /* MurphyIntents */;
+			targetProxy = 31F75A1166083200528970FC /* PBXContainerItemProxy */;
+		};
+		C56B0046DE12C2A8EE1E28D8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8CAF7143F67B24791AEC658C /* MurphyCore */;
+			targetProxy = 26627CA74451E5D441607AFA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		00A5DBA2F063DF8F56FF7359 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.murphycookbook.core;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		14BAD29337A19E54325BA88C /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5E07D7A16E7D813D64AF0679 /* Release.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		1E8E7C68974FF4F32BB71694 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.murphycookbook.apptests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MurphyCookbook.app/MurphyCookbook";
+			};
+			name = Release;
+		};
+		25DDE3154DC249571421E26F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.murphycookbook.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MurphyCookbook;
+			};
+			name = Release;
+		};
+		2B8110217521DF7E1AAF600B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.murphycookbook.intents;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		6A865089ABC364FEC30894BC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.murphycookbook.core;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		838FF3DA2FAA2F9FA54E957A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = MurphyCookbook/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.murphycookbook.app;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		921DEAFC973A44602E8F632A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = MurphyCookbook/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.murphycookbook.app;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		ADAEF734E2F93CCD7356FEF3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.murphycookbook.coretests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AEDD0D74F489C7503D2D48C3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.murphycookbook.coretests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		D8537F0F517F9176B89B6A7A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.murphycookbook.intents;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		DF76B3C78461B8C7B4270456 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.murphycookbook.apptests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MurphyCookbook.app/MurphyCookbook";
+			};
+			name = Debug;
+		};
+		E71AEC9908DE5BA9009EBBAE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 91A7DBD31F40BEB081B83615 /* Debug.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) DEBUG=1";
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		EDCBAF6899CE93B495B84B16 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.murphycookbook.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MurphyCookbook;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0714FC6774223823C0B289A5 /* Build configuration list for PBXNativeTarget "MurphyCookbookTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DF76B3C78461B8C7B4270456 /* Debug */,
+				1E8E7C68974FF4F32BB71694 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		1734AFB8A63489DA8EA9A8A9 /* Build configuration list for PBXProject "MurphyCookbook" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E71AEC9908DE5BA9009EBBAE /* Debug */,
+				14BAD29337A19E54325BA88C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		57CC67DF8374D66732134C7E /* Build configuration list for PBXNativeTarget "MurphyCoreTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ADAEF734E2F93CCD7356FEF3 /* Debug */,
+				AEDD0D74F489C7503D2D48C3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		686EB013A871C01DB3677A5F /* Build configuration list for PBXNativeTarget "MurphyCookbookUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EDCBAF6899CE93B495B84B16 /* Debug */,
+				25DDE3154DC249571421E26F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		79F76543062DB39B135CA9DA /* Build configuration list for PBXNativeTarget "MurphyCore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00A5DBA2F063DF8F56FF7359 /* Debug */,
+				6A865089ABC364FEC30894BC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9B9E7C8C81059106DCCF4EA2 /* Build configuration list for PBXNativeTarget "MurphyCookbook" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				838FF3DA2FAA2F9FA54E957A /* Debug */,
+				921DEAFC973A44602E8F632A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A573F669781CAC51329E5A1A /* Build configuration list for PBXNativeTarget "MurphyIntents" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2B8110217521DF7E1AAF600B /* Debug */,
+				D8537F0F517F9176B89B6A7A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		5004720930983ECCBAECDD9A /* XCLocalSwiftPackageReference "Packages/SwiftStreamingMarkdown" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/SwiftStreamingMarkdown;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		8F14C434A932673B6569E1AB /* XCRemoteSwiftPackageReference "Chat" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/exyte/Chat.git";
+			requirement = {
+				kind = exactVersion;
+				version = 3.3.0;
+			};
+		};
+		F39D77F0CDADA1E383734DF8 /* XCRemoteSwiftPackageReference "SwiftUIX" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SwiftUIX/SwiftUIX.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.3.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1DFD5EA2D440C60DC1BFBA26 /* ExyteChat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8F14C434A932673B6569E1AB /* XCRemoteSwiftPackageReference "Chat" */;
+			productName = ExyteChat;
+		};
+		4D37F2F12BB0998C72BA80AA /* SwiftUIX */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F39D77F0CDADA1E383734DF8 /* XCRemoteSwiftPackageReference "SwiftUIX" */;
+			productName = SwiftUIX;
+		};
+		E259C51AE0F7B50DEADDA3FE /* SwiftStreamingMarkdown */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SwiftStreamingMarkdown;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = ACDD79743052ECAF1E18FF8C /* Project object */;
+}

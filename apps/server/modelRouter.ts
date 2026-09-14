@@ -84,7 +84,7 @@ export class ModelRouter {
         task,
         model: this.fastModel,
         fallbackModels: [],
-        maxTokens: 520,
+        maxTokens: 760,
         temperature: 0.2,
         enableThinking: false,
         stream: false,

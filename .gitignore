@@ -32,3 +32,17 @@ covers
 demo-assets
 .DS_Store
 product-demo-report.pdf
+
+# iOS: local screenshots, test attachments, and build outputs
+/apps/ios/Artifacts/
+/apps/ios/**/build/
+/apps/ios/**/DerivedData/
+/apps/ios/**/.build/
+/apps/ios/**/*.xcresult/
+/apps/ios/**/*.xcarchive/
+/apps/ios/**/*.dSYM/
+/apps/ios/**/*.ipa
+
+# Xcode per-user settings; keep shared schemes and Package.resolved
+/apps/ios/**/xcuserdata/
+/apps/ios/**/*.xcuserstate

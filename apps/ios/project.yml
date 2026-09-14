@@ -1,0 +1,170 @@
+name: MurphyCookbook
+options:
+  bundleIdPrefix: com.murphycookbook
+  deploymentTarget:
+    iOS: "18.0"
+  groupSortPosition: top
+  generateEmptyDirectories: true
+configs:
+  Debug: debug
+  Release: release
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: NO
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+      GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) DEBUG=1"
+    Release:
+      VALIDATE_PRODUCT: YES
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Release: Config/Release.xcconfig
+packages:
+  SwiftUIX:
+    url: https://github.com/SwiftUIX/SwiftUIX.git
+    exactVersion: 0.3.1
+  ExyteChat:
+    url: https://github.com/exyte/Chat.git
+    exactVersion: 3.3.0
+  SwiftStreamingMarkdown:
+    # Upstream 0.7.0 source, locally packaged to remove its Equatable macro-only
+    # dependency. Xcode 26.2 otherwise links that host macro as an iOS binary.
+    path: Packages/SwiftStreamingMarkdown
+targets:
+  MurphyCore:
+    type: framework
+    platform: iOS
+    sources:
+      - MurphyCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.murphycookbook.core
+        DEFINES_MODULE: YES
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+  MurphyIntents:
+    type: framework
+    platform: iOS
+    sources:
+      - MurphyIntents
+    dependencies:
+      - target: MurphyCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.murphycookbook.intents
+        DEFINES_MODULE: YES
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+  MurphyCookbook:
+    type: application
+    platform: iOS
+    sources:
+      - path: MurphyCookbook
+        excludes:
+          - Resources/Info.plist
+      - path: ../../design-image/landing-page
+        group: MurphyCookbook/Resources/Storyboard
+        buildPhase: resources
+      - path: ../frontend/public/cookbook-cover.png
+        group: MurphyCookbook/Resources
+        buildPhase: resources
+      - path: ../frontend/public/cookbook-cover-en.png
+        group: MurphyCookbook/Resources
+        buildPhase: resources
+    dependencies:
+      - target: MurphyCore
+      - target: MurphyIntents
+      - package: SwiftUIX
+      - package: ExyteChat
+      - package: SwiftStreamingMarkdown
+    info:
+      path: MurphyCookbook/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Murphy's Cookbook
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSCameraUsageDescription: 用相机拍摄食材，帮助识别可用食材。
+        NSMicrophoneUsageDescription: 使用麦克风把说出的食材转换成文字。
+        NSSpeechRecognitionUsageDescription: 将语音中的食材名称识别为文字。
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: 连接同一网络中的 Murphy 智能体开发服务。
+        API_BASE_URL: $(API_BASE_URL)
+        UIApplicationSupportsIndirectInputEvents: true
+        UIRequiresFullScreen: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.murphycookbook.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+  MurphyCoreTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - MurphyCoreTests
+    dependencies:
+      - target: MurphyCore
+      - target: MurphyIntents
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.murphycookbook.coretests
+        GENERATE_INFOPLIST_FILE: YES
+  MurphyCookbookTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - MurphyCookbookTests
+    dependencies:
+      - target: MurphyCookbook
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.murphycookbook.apptests
+        GENERATE_INFOPLIST_FILE: YES
+  MurphyCookbookUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - MurphyCookbookUITests
+    dependencies:
+      - target: MurphyCookbook
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.murphycookbook.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  MurphyCookbook:
+    build:
+      targets:
+        MurphyCookbook: all
+        MurphyCoreTests: [test]
+        MurphyCookbookTests: [test]
+        MurphyCookbookUITests: [test]
+    test:
+      targets:
+        - MurphyCoreTests
+        - MurphyCookbookTests
+        - MurphyCookbookUITests
+    run:
+      config: Debug
+      preActions:
+        - name: Start local Murphy API
+          script: /bin/sh "$SRCROOT/../../scripts/start-ios-debug-api.sh"
+          settingsTarget: MurphyCookbook
