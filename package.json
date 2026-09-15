@@ -17,6 +17,8 @@
     "build:server": "pnpm --filter @murphy-cookbook/server build",
     "test:api": "pnpm --filter @murphy-cookbook/server test:api",
     "test:e2e": "pnpm --filter @murphy-cookbook/frontend test:e2e",
+    "harness:check": "node --test scripts/harness-check.test.mjs && node scripts/harness-check.mjs",
+    "harness:verify": "pnpm harness:check && pnpm test:api && pnpm build",
     "benchmark:llm-latency": "pnpm --filter @murphy-cookbook/server benchmark:llm-latency"
   }
 }

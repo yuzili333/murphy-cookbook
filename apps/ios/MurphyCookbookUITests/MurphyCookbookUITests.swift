@@ -5,12 +5,14 @@ final class MurphyCookbookUITests: XCTestCase {
   private func makeApp(
     demo: Bool = false,
     slowDetail: Bool = false,
+    slowRecommendation: Bool = false,
     draft: String? = nil
   ) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["-murphy.onboarding-complete", "YES", "-murphy.locale", "zh"]
     if demo { app.launchArguments.append("-ui-testing-agent-demo") }
     if slowDetail { app.launchArguments.append("-ui-testing-slow-detail") }
+    if slowRecommendation { app.launchArguments.append("-ui-testing-slow-recommendation") }
     if let draft { app.launchArguments += ["-ui-testing-draft", draft] }
     return app
   }
@@ -25,10 +27,28 @@ final class MurphyCookbookUITests: XCTestCase {
   func testOnboardingEntersAgentChat() {
     let app = XCUIApplication()
     app.launchArguments = ["-ui-testing-show-onboarding", "-murphy.locale", "zh"]
+    XCUIDevice.shared.orientation = .landscapeLeft
     app.launch()
 
+    XCTAssertTrue(
+      app.descendants(matching: .any)["onboarding-carousel"].waitForExistence(timeout: 5)
+    )
+    XCTAssertTrue(app.descendants(matching: .any)["onboarding-brand"].exists)
+    XCTAssertTrue(app.images["onboarding-scene-image-1"].exists)
+    XCTAssertEqual(app.buttons["onboarding-page-1"].value as? String, "current")
+    XCTAssertEqual(app.buttons["onboarding-language-zh"].value as? String, "selected")
+
+    app.buttons["onboarding-next"].tap()
+    XCTAssertEqual(app.buttons["onboarding-page-2"].value as? String, "current")
+    XCTAssertTrue(app.staticTexts["识别食材"].exists)
+
+    app.buttons["onboarding-language-en"].tap()
+    XCTAssertEqual(app.buttons["onboarding-language-en"].value as? String, "selected")
+    XCTAssertTrue(app.staticTexts["Recognize Ingredients"].exists)
+    keepScreenshot(named: "Opening carousel - landscape")
+
     let enter = app.buttons["enter-app"]
-    XCTAssertTrue(enter.waitForExistence(timeout: 5))
+    XCTAssertTrue(enter.exists)
     enter.tap()
     XCTAssertTrue(app.textFields["ingredient-input"].waitForExistence(timeout: 8))
   }
@@ -50,11 +70,36 @@ final class MurphyCookbookUITests: XCTestCase {
     XCTAssertFalse(app.buttons["choose-ingredient-photo"].exists)
     XCTAssertTrue(app.staticTexts["current-user-name"].exists)
     XCTAssertTrue(app.images["current-user-avatar"].exists)
+    let seasonalTitle = app.staticTexts["seasonal-suggestions-title"]
     let seasonalIngredient = app.buttons["seasonal-ingredient-南瓜"]
+    let input = app.textFields["ingredient-input"]
+    XCTAssertTrue(seasonalTitle.exists)
     XCTAssertTrue(seasonalIngredient.exists)
+    XCTAssertTrue(input.exists)
+    XCTAssertLessThan(seasonalTitle.frame.maxY, seasonalIngredient.frame.minY)
+    XCTAssertLessThan(seasonalIngredient.frame.maxY, input.frame.minY)
     seasonalIngredient.tap()
     XCTAssertTrue(app.staticTexts["南瓜"].waitForExistence(timeout: 3))
     keepScreenshot(named: "Agent conversation - portrait")
+  }
+
+  func testRecommendRecipesButtonShowsLoadingState() {
+    let app = makeApp(demo: true, slowRecommendation: true)
+    XCUIDevice.shared.orientation = .portrait
+    app.launch()
+
+    let seasonalIngredient = app.buttons["seasonal-ingredient-南瓜"]
+    XCTAssertTrue(seasonalIngredient.waitForExistence(timeout: 8))
+    seasonalIngredient.tap()
+
+    let recommendButton = app.buttons["recommend-recipes"]
+    XCTAssertTrue(recommendButton.waitForExistence(timeout: 3))
+    XCTAssertEqual(recommendButton.value as? String, "idle")
+    recommendButton.tap()
+
+    XCTAssertEqual(recommendButton.value as? String, "loading")
+    XCTAssertEqual(recommendButton.label, "正在推荐…")
+    keepScreenshot(named: "Recommend recipes button loading")
   }
 
   func testRecipeCardsShowPinyinAndOnlyPreparedVideoAction() {
@@ -79,7 +124,7 @@ final class MurphyCookbookUITests: XCTestCase {
     XCTAssertTrue(allElements["recipe-video-ui-demo-recipe"].exists)
     XCTAssertFalse(allElements["recipe-video-ui-demo-no-video-recipe"].exists)
     XCTAssertTrue(app.buttons["recipe-ingredient-番茄"].exists)
-    XCTAssertTrue(app.buttons["recipe-ingredient-面条"].exists)
+    XCTAssertTrue(app.buttons["recipe-ingredient-青菜"].exists)
     let firstTime = allElements["recipe-metadata-time-ui-demo-recipe"]
     let firstDifficulty = allElements["recipe-metadata-difficulty-ui-demo-recipe"]
     let firstAge = allElements["recipe-metadata-age-ui-demo-recipe"]
@@ -175,6 +220,15 @@ final class MurphyCookbookUITests: XCTestCase {
     XCTAssertTrue(app.sliders["video-volume"].exists)
     XCTAssertTrue(app.buttons["video-speed"].exists)
 
+    let centerPlay = app.buttons["video-center-play"]
+    XCTAssertTrue(
+      centerPlay.waitForExistence(timeout: 15),
+      "The configured tomato-and-egg video should become ready to play."
+    )
+    XCTAssertFalse(app.buttons["video-reload"].exists)
+    centerPlay.tap()
+    XCTAssertTrue(centerPlay.waitForNonExistence(timeout: 3))
+
     app.buttons["video-mute"].tap()
     app.buttons["video-speed"].tap()
     XCTAssertTrue(app.buttons["1.5×"].waitForExistence(timeout: 2))
@@ -208,11 +262,14 @@ final class MurphyCookbookUITests: XCTestCase {
     XCTAssertGreaterThan(chat.frame.width, chat.frame.height)
     XCTAssertEqual(chat.value as? String, "landscape-adapted")
 
+    let seasonalTitle = app.staticTexts["seasonal-suggestions-title"]
     let seasonalIngredient = app.buttons["seasonal-ingredient-南瓜"]
     let input = app.textFields["ingredient-input"]
+    XCTAssertTrue(seasonalTitle.exists)
     XCTAssertTrue(seasonalIngredient.exists)
     XCTAssertTrue(input.exists)
-    XCTAssertLessThan(abs(seasonalIngredient.frame.midY - input.frame.midY), 52)
+    XCTAssertLessThan(seasonalTitle.frame.maxY, seasonalIngredient.frame.minY)
+    XCTAssertLessThan(seasonalIngredient.frame.maxY, input.frame.minY)
 
     let recipeCard = app.buttons["recipe-ui-demo-no-video-recipe"]
     XCTAssertTrue(recipeCard.exists)
@@ -246,4 +303,117 @@ final class MurphyCookbookUITests: XCTestCase {
     XCTAssertTrue(rotatedInput.waitForExistence(timeout: 3))
     XCTAssertEqual(rotatedInput.value as? String, "spinach")
   }
+
+  private func markProductRecordingReady(_ shot: Int) {
+    let marker = URL(fileURLWithPath: "/tmp/murphy-product-shot-\(shot)-ready")
+    let token = "\(Date().timeIntervalSince1970)"
+    try? Data(token.utf8).write(to: marker, options: .atomic)
+  }
+
+  private func waitForProductRecording() {
+    Thread.sleep(forTimeInterval: 8)
+  }
+
+  private func revealRecipeCards(in app: XCUIApplication) {
+    let chat = app.otherElements["chat-column"]
+    let recipe = app.buttons["recipe-ui-demo-recipe"]
+    for _ in 0..<4 where !recipe.isHittable {
+      chat.swipeUp()
+    }
+    XCTAssertTrue(recipe.waitForExistence(timeout: 3))
+  }
+
+  private func recordProductShot(_ shot: Int) {
+    let app = makeApp(demo: true)
+    XCUIDevice.shared.orientation = .landscapeLeft
+    app.launch()
+
+    let chat = app.otherElements["chat-column"]
+    XCTAssertTrue(chat.waitForExistence(timeout: 8))
+    XCTAssertTrue(app.buttons["recipe-ui-demo-recipe"].waitForExistence(timeout: 8))
+
+    switch shot {
+    case 1:
+      let attachment = app.buttons["add-attachment"]
+      XCTAssertTrue(attachment.exists)
+      attachment.tap()
+      markProductRecordingReady(shot)
+      waitForProductRecording()
+
+    case 2:
+      let confirmationTitle = app.staticTexts["确认食材"]
+      for _ in 0..<5 where !confirmationTitle.isHittable {
+        chat.swipeDown()
+      }
+      XCTAssertTrue(confirmationTitle.waitForExistence(timeout: 3))
+      markProductRecordingReady(shot)
+      waitForProductRecording()
+
+    case 3:
+      revealRecipeCards(in: app)
+      let tomato = app.buttons["recipe-ingredient-番茄"].firstMatch
+      XCTAssertTrue(tomato.isHittable)
+      tomato.tap()
+      let sheet = app.otherElements["ingredient-knowledge-sheet"]
+      XCTAssertTrue(sheet.waitForExistence(timeout: 3))
+      markProductRecordingReady(shot)
+      Thread.sleep(forTimeInterval: 2)
+      sheet.swipeUp()
+      Thread.sleep(forTimeInterval: 6)
+
+    case 4:
+      revealRecipeCards(in: app)
+      markProductRecordingReady(shot)
+      waitForProductRecording()
+
+    case 5:
+      revealRecipeCards(in: app)
+      let recipe = app.buttons["recipe-ui-demo-recipe"]
+      XCTAssertTrue(recipe.isHittable)
+      recipe.tap()
+      XCTAssertTrue(app.staticTexts["洗切番茄"].waitForExistence(timeout: 3))
+      markProductRecordingReady(shot)
+      Thread.sleep(forTimeInterval: 2)
+      chat.swipeUp()
+      Thread.sleep(forTimeInterval: 6)
+
+    case 6:
+      revealRecipeCards(in: app)
+      let learnName = app.buttons["识字"].firstMatch
+      XCTAssertTrue(learnName.waitForExistence(timeout: 3))
+      XCTAssertTrue(learnName.isHittable)
+      learnName.tap()
+      XCTAssertTrue(app.staticTexts["番"].waitForExistence(timeout: 3))
+      markProductRecordingReady(shot)
+      waitForProductRecording()
+
+    case 7:
+      revealRecipeCards(in: app)
+      let video = app.descendants(matching: .any)["recipe-video-ui-demo-recipe"]
+      XCTAssertTrue(video.isHittable)
+      video.tap()
+      XCTAssertTrue(app.navigationBars["番茄炒蛋"].waitForExistence(timeout: 5))
+      let centerPlay = app.buttons["video-center-play"]
+      XCTAssertTrue(centerPlay.waitForExistence(timeout: 15))
+      app.buttons["video-mute"].tap()
+      app.buttons["video-speed"].tap()
+      XCTAssertTrue(app.buttons["1.5×"].waitForExistence(timeout: 2))
+      app.buttons["1.5×"].tap()
+      markProductRecordingReady(shot)
+      Thread.sleep(forTimeInterval: 1)
+      centerPlay.tap()
+      Thread.sleep(forTimeInterval: 7)
+
+    default:
+      XCTFail("Unsupported product recording shot: \(shot)")
+    }
+  }
+
+  func testRecordProductShot01() { recordProductShot(1) }
+  func testRecordProductShot02() { recordProductShot(2) }
+  func testRecordProductShot03() { recordProductShot(3) }
+  func testRecordProductShot04() { recordProductShot(4) }
+  func testRecordProductShot05() { recordProductShot(5) }
+  func testRecordProductShot06() { recordProductShot(6) }
+  func testRecordProductShot07() { recordProductShot(7) }
 }

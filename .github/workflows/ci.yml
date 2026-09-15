@@ -37,8 +37,5 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run API tests
-        run: pnpm test:api
-
-      - name: Build workspace
-        run: pnpm build
+      - name: Verify repository Harness and workspace
+        run: pnpm harness:verify

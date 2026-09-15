@@ -1,0 +1,17 @@
+scene: 1
+id: scene_01_market
+title: 菜市场里的问题
+source_timecode: "00:00-00:10"
+location: loc_market_morning_v1
+time_of_day: 周末晨间
+story_beat: 小墨菲被琳琅满目的蔬果吸引，从观察走向主动提问，并拿出 iPad 探索。
+characters:
+  - char_murphy_v1
+  - char_father_v1
+  - char_mother_v1
+visual_style: style_warm_storybook_cinema_v1
+continuity_notes:
+  - 番茄、鸡蛋、青菜和藤编菜篮贯穿三帧。
+  - 晨光始终从右后方进入，红色遮阳棚保持一致。
+  - 第三帧 iPad 屏幕必须为无字暖白占位。
+

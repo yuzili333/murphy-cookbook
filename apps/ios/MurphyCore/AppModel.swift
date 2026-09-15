@@ -28,7 +28,10 @@ public enum StreamRetryRequest: Hashable, Sendable {
 public final class AppModel {
   private static let recipeDetailCacheVersion = "guided-v4"
   private static let recipeRecommendationCacheVersion = "compact-v2"
-  private static let minimumRecipeStepCount = 5
+  // The detail API deliberately salvages any complete steps from a truncated model response.
+  // Keep the iOS acceptance rule aligned with the server and web client so usable details do
+  // not become false failures just because the provider returned fewer than the requested five.
+  private static let minimumRecipeStepCount = 1
 
   public var sessions: [ChatSession] = []
   public var activeSessionID = ""
@@ -38,6 +41,7 @@ public final class AppModel {
   public var pronunciationEnabled: Bool
   public var presentedSheet: SheetDestination?
   public var isWorking = false
+  public private(set) var isRecommendingRecipes = false
   public var statusMessage = ""
   public var streamingMessageID: String?
   public var streamingSessionID: String?
@@ -296,9 +300,14 @@ public final class AppModel {
       errorMessage = text("一次最多支持 10 个食材。", "Up to 10 ingredients are supported.")
       return
     }
+    guard !isRecommendingRecipes else { return }
     activeTask?.cancel()
+    isRecommendingRecipes = true
     let sessionID = activeSessionID
-    activeTask = Task { await runRecommendation(sessionID: sessionID, force: force) }
+    activeTask = Task {
+      defer { isRecommendingRecipes = false }
+      await runRecommendation(sessionID: sessionID, force: force)
+    }
   }
 
   public func cancelCurrentWork() {
@@ -313,10 +322,12 @@ public final class AppModel {
       )
     }
     isWorking = false
+    isRecommendingRecipes = false
     statusMessage = ""
   }
 
   public func loadDetail(for recipe: RecipeSummary, force: Bool = false) {
+    guard recipeDetailStates[recipe.id] != .streaming else { return }
     if !force, let existing = recipeDetails[recipe.id],
       existing.steps.count >= Self.minimumRecipeStepCount
     {
@@ -435,6 +446,15 @@ public final class AppModel {
     guard let session = sessions.first(where: { $0.id == sessionID }) else { return }
     let ingredients = session.ingredients
     let key = recommendationCacheKey(ingredients)
+    #if DEBUG
+      if ProcessInfo.processInfo.arguments.contains("-ui-testing-slow-recommendation") {
+        do {
+          try await Task.sleep(for: .seconds(1.5))
+        } catch {
+          return
+        }
+      }
+    #endif
     if retryingMessageID == nil, !force,
       let cached: RecommendationResponse = try? persistence.cache.value(
         for: key, kind: "recommendation", as: RecommendationResponse.self)
@@ -580,8 +600,8 @@ public final class AppModel {
               status: 0,
               code: "INCOMPLETE_RECIPE_DETAIL",
               message: text(
-                "烹饪步骤不足 5 步，请重试。",
-                "The recipe returned fewer than five cooking steps. Please retry."
+                "未收到有效的烹饪步骤，请重试。",
+                "The recipe did not return any valid cooking steps. Please retry."
               )
             )
           }
@@ -609,14 +629,49 @@ public final class AppModel {
     }
   }
 
-  private func loadSeasonalSuggestions() async {
+  func loadSeasonalSuggestions() async {
+    let month = Calendar.current.component(.month, from: .now)
+    let fallback = fallbackSeasonalSuggestions(month: month)
+    seasonalSuggestions = fallback
     do {
-      seasonalSuggestions = try await api.seasonalSuggestions(
-        month: Calendar.current.component(.month, from: .now),
+      let suggestions = try await api.seasonalSuggestions(
+        month: month,
         childContext: activeSession?.childContext ?? ""
       )
+      if !suggestions.isEmpty {
+        seasonalSuggestions = suggestions
+      }
     } catch {
-      seasonalSuggestions = []
+      seasonalSuggestions = fallback
+    }
+  }
+
+  private func fallbackSeasonalSuggestions(month: Int) -> [SeasonalSuggestion] {
+    switch month {
+    case 3...5:
+      return [
+        SeasonalSuggestion(name: "菠菜", reason: text("清新爽口", "Fresh and light")),
+        SeasonalSuggestion(name: "春笋", reason: text("适合春天", "Great for spring")),
+        SeasonalSuggestion(name: "草莓", reason: text("口感清甜", "Naturally sweet")),
+      ]
+    case 6...8:
+      return [
+        SeasonalSuggestion(name: "黄瓜", reason: text("清爽补水", "Cool and hydrating")),
+        SeasonalSuggestion(name: "玉米", reason: text("香甜好做", "Sweet and easy")),
+        SeasonalSuggestion(name: "西瓜", reason: text("夏天解暑", "Great for summer")),
+      ]
+    case 9...11:
+      return [
+        SeasonalSuggestion(name: "南瓜", reason: text("香甜好做", "Sweet and easy")),
+        SeasonalSuggestion(name: "莲藕", reason: text("秋天适合", "Great for autumn")),
+        SeasonalSuggestion(name: "苹果", reason: text("润燥温和", "Gentle and soothing")),
+      ]
+    default:
+      return [
+        SeasonalSuggestion(name: "白萝卜", reason: text("清淡暖胃", "Light and warming")),
+        SeasonalSuggestion(name: "山药", reason: text("温和易做", "Mild and easy")),
+        SeasonalSuggestion(name: "橙子", reason: text("冬天适合", "Great for winter")),
+      ]
     }
   }
 
@@ -789,7 +844,7 @@ public final class AppModel {
       difficulty: "medium",
       estimatedTimeMinutes: 20,
       fitReasons: ["酸甜开胃", "蛋白质丰富"],
-      riskAlerts: ["煮面和热锅环节请由家长操作"],
+      riskAlerts: ["热锅和翻炒环节请由家长操作"],
       nutritionSummary: "番茄提供维生素，鸡蛋补充优质蛋白质。",
       ingredients: [
         RecipeIngredient(name: "番茄", quantity: "2个"),
@@ -800,24 +855,24 @@ public final class AppModel {
     )
     let recipeWithoutVideo = RecipeSummary(
       id: "ui-demo-no-video-recipe",
-      name: "青菜鸡蛋面",
+      name: "青菜炒蛋",
       namePinyin: nil,
-      englishName: "Greens and Egg Noodles",
+      englishName: "Stir-fried Greens and Eggs",
       ageRange: "10–14岁",
       difficulty: "hard",
       estimatedTimeMinutes: 18,
-      nutritionSummary: "青菜、鸡蛋和主食搭配均衡。",
+      nutritionSummary: "青菜搭配鸡蛋，颜色清爽、口感柔和。",
       ingredients: [
         RecipeIngredient(name: "青菜", quantity: "1把"),
         RecipeIngredient(name: "鸡蛋", quantity: "1个"),
-        RecipeIngredient(name: "面条", quantity: "1份"),
+        RecipeIngredient(name: "番茄", quantity: "1个"),
       ],
       canCookWithCurrentIngredients: true
     )
     let ingredients = [
       Ingredient(id: "ui-tomato", name: "番茄", quantity: "2个"),
       Ingredient(id: "ui-egg", name: "鸡蛋", quantity: "2个"),
-      Ingredient(id: "ui-noodle", name: "面条", quantity: "1份"),
+      Ingredient(id: "ui-greens", name: "青菜", quantity: "1把"),
     ]
     let messages = [
       ChatMessage(
@@ -831,7 +886,13 @@ public final class AppModel {
       ChatMessage(
         id: "ui-user-ingredients",
         role: .user,
-        text: text("我有番茄、鸡蛋和面条", "I have tomatoes, eggs, and noodles")
+        text: text("我有番茄、鸡蛋和青菜", "I have tomatoes, eggs, and greens")
+      ),
+      ChatMessage(
+        id: "ui-confirm-ingredients",
+        role: .assistant,
+        text: "",
+        ingredients: ingredients
       ),
       ChatMessage(
         id: "ui-recipe",
@@ -928,10 +989,11 @@ public final class AppModel {
       recipeName: recipe.name,
       recipeAliases: [recipe.name],
       ingredients: ["番茄", "鸡蛋"],
-      videoURL: "https://example.com/murphy-tomato-eggs.mp4",
+      videoURL:
+        "https://lilicoconut.me/videos/murphy_cookbbok_fried_egg_with_tomatoes.mp4",
       coverURL: "",
-      durationSeconds: 186,
-      resolution: "1080p"
+      durationSeconds: 12,
+      resolution: "720p"
     )
     try? persistence.chats.save(session)
   }
@@ -940,7 +1002,7 @@ public final class AppModel {
     seasonalSuggestions = [
       SeasonalSuggestion(name: "南瓜", reason: "香甜好做"),
       SeasonalSuggestion(name: "莲藕", reason: "秋天适合"),
-      SeasonalSuggestion(name: "苹果", reason: "润燥温和"),
+      SeasonalSuggestion(name: "番茄", reason: "酸甜好搭配"),
     ]
   }
 

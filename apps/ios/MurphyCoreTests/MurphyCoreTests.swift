@@ -45,6 +45,24 @@ private func bodyData(from request: URLRequest) -> Data? {
   return data
 }
 
+private final class LockedCounter: @unchecked Sendable {
+  private let lock = NSLock()
+  private var storage = 0
+
+  func increment() -> Int {
+    lock.lock()
+    defer { lock.unlock() }
+    storage += 1
+    return storage
+  }
+
+  var value: Int {
+    lock.lock()
+    defer { lock.unlock() }
+    return storage
+  }
+}
+
 final class MurphyCoreTests: XCTestCase {
   override func tearDown() {
     StubURLProtocol.handler = nil
@@ -126,6 +144,19 @@ final class MurphyCoreTests: XCTestCase {
       XCTAssertEqual(error.code, "NETWORK_UNAVAILABLE")
       XCTAssertTrue(error.message.contains("无法连接智能体服务"))
     }
+  }
+
+  @MainActor
+  func testSeasonalSuggestionsFallBackToLocalValuesWhenAPIIsUnavailable() async throws {
+    StubURLProtocol.handler = { _ in throw URLError(.cannotConnectToHost) }
+
+    let persistence = try PersistenceController(inMemory: true)
+    let model = AppModel(api: makeClient(), persistence: persistence)
+
+    await model.loadSeasonalSuggestions()
+
+    XCTAssertEqual(model.seasonalSuggestions.count, 3)
+    XCTAssertTrue(model.seasonalSuggestions.allSatisfy { !$0.name.isEmpty && !$0.reason.isEmpty })
   }
 
   func testVideoMatchUsesRecipeNameAndDecodesInterfaceVideoURL() async throws {
@@ -314,6 +345,38 @@ final class MurphyCoreTests: XCTestCase {
     XCTAssertEqual(model.activeSession?.messages.last?.ingredients.map(\.name), ["南瓜"])
   }
 
+  @MainActor
+  func testRecommendationLoadingStateStartsImmediatelyAndResetsAfterCompletion() async throws {
+    StubURLProtocol.handler = { request in
+      XCTAssertEqual(request.url?.path, "/api/v1/recommendations/recipes/stream")
+      let response = HTTPURLResponse(
+        url: request.url!, statusCode: 200, httpVersion: nil,
+        headerFields: ["Content-Type": "text/event-stream"]
+      )!
+      return (response, Data("data: {\"type\":\"finish\",\"id\":\"1\"}\n\n".utf8))
+    }
+
+    let persistence = try PersistenceController(inMemory: true)
+    let model = AppModel(api: makeClient(), persistence: persistence)
+    let session = ChatSession(
+      id: "recommendation-loading",
+      ingredients: [Ingredient(name: "南瓜")],
+      messages: [
+        ChatMessage(role: .assistant, text: "确认食材", ingredients: [Ingredient(name: "南瓜")])
+      ]
+    )
+    model.sessions = [session]
+    model.activeSessionID = session.id
+
+    model.recommendRecipes(force: true)
+
+    XCTAssertTrue(model.isRecommendingRecipes)
+    for _ in 0..<100 where model.isRecommendingRecipes {
+      try await Task.sleep(for: .milliseconds(20))
+    }
+    XCTAssertFalse(model.isRecommendingRecipes)
+  }
+
   func testRecipeMarkdownComposerProvidesStructuredFallback() {
     let recipe = RecipeSummary(
       id: "recipe_1",
@@ -377,6 +440,83 @@ final class MurphyCoreTests: XCTestCase {
 
     XCTAssertEqual(model.activeSession?.messages.count, originalMessageCount)
     XCTAssertEqual(model.recipeDetails[recipe.id]?.steps.first?.title, "准备")
+    XCTAssertEqual(model.recipeDetailStates[recipe.id], .complete)
+  }
+
+  @MainActor
+  func testRecipeDetailAcceptsSalvagedStepsFromTruncatedServerResponse() async throws {
+    StubURLProtocol.handler = { request in
+      XCTAssertEqual(request.url?.path, "/api/v1/recipes/detail/stream")
+      let response = HTTPURLResponse(
+        url: request.url!, statusCode: 200, httpVersion: nil,
+        headerFields: ["Content-Type": "text/event-stream"]
+      )!
+      let body = """
+        data: {"type":"card","id":"2","cardType":"recipe-detail","props":{"data":{"id":"recipe_salvaged","name":"清炒菠菜","prepTimeMinutes":4,"cookTimeMinutes":6,"ingredients":[{"name":"菠菜","quantity":"1把"}],"steps":[{"id":"step_1","title":"清洗菠菜","description":"把菠菜洗净。","tip":"逐片冲洗。","riskLevel":"low","requiresParentAssist":false},{"id":"step_2","title":"炒菠菜","description":"家长把菠菜炒熟。","tip":"看到叶片变软即可。","riskLevel":"high","requiresParentAssist":true}]}}}
+
+        """
+      return (response, Data(body.utf8))
+    }
+
+    let persistence = try PersistenceController(inMemory: true)
+    let model = AppModel(api: makeClient(), persistence: persistence)
+    let recipe = RecipeSummary(id: "recipe_salvaged", name: "清炒菠菜")
+    let session = ChatSession(
+      id: "session_salvaged",
+      ingredients: [Ingredient(name: "菠菜")],
+      messages: [ChatMessage(role: .assistant, text: "推荐", recipes: [recipe])]
+    )
+    model.sessions = [session]
+    model.activeSessionID = session.id
+
+    model.loadDetail(for: recipe)
+    for _ in 0..<100 where model.recipeDetailStates[recipe.id] == .streaming {
+      try await Task.sleep(for: .milliseconds(20))
+    }
+
+    XCTAssertEqual(model.recipeDetails[recipe.id]?.steps.count, 2)
+    XCTAssertEqual(model.recipeDetailStates[recipe.id], .complete)
+  }
+
+  @MainActor
+  func testRecipeDetailCoalescesRepeatedLoadsWhileRequestIsInFlight() async throws {
+    let requestCount = LockedCounter()
+    StubURLProtocol.handler = { request in
+      XCTAssertEqual(request.url?.path, "/api/v1/recipes/detail/stream")
+      _ = requestCount.increment()
+      Thread.sleep(forTimeInterval: 0.25)
+      let response = HTTPURLResponse(
+        url: request.url!, statusCode: 200, httpVersion: nil,
+        headerFields: ["Content-Type": "text/event-stream"]
+      )!
+      let body = """
+        data: {"type":"card","id":"2","cardType":"recipe-detail","props":{"data":{"id":"recipe_deduplicated","name":"南瓜泥","prepTimeMinutes":4,"cookTimeMinutes":8,"ingredients":[{"name":"南瓜","quantity":"1块"}],"steps":[{"id":"step_1","title":"蒸熟南瓜","description":"把南瓜蒸软并压成泥。","tip":"用勺背轻压。","riskLevel":"medium","requiresParentAssist":true}]}}}
+
+        """
+      return (response, Data(body.utf8))
+    }
+
+    let persistence = try PersistenceController(inMemory: true)
+    let model = AppModel(api: makeClient(), persistence: persistence)
+    let recipe = RecipeSummary(id: "recipe_deduplicated", name: "南瓜泥")
+    let session = ChatSession(
+      id: "session_deduplicated",
+      ingredients: [Ingredient(name: "南瓜")],
+      messages: [ChatMessage(role: .assistant, text: "推荐", recipes: [recipe])]
+    )
+    model.sessions = [session]
+    model.activeSessionID = session.id
+
+    model.loadDetail(for: recipe, force: true)
+    for _ in 0..<100 where requestCount.value == 0 {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    model.loadDetail(for: recipe, force: true)
+    for _ in 0..<100 where model.recipeDetailStates[recipe.id] == .streaming {
+      try await Task.sleep(for: .milliseconds(20))
+    }
+
+    XCTAssertEqual(requestCount.value, 1)
     XCTAssertEqual(model.recipeDetailStates[recipe.id], .complete)
   }
 

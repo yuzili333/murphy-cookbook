@@ -1,0 +1,35 @@
+scene: 1
+shots:
+  - id: scene_01_shot_001
+    source_shot: shot-001
+    key_time: "00:00.5"
+    shot_type: establishing wide
+    lens: 28mm
+    camera_angle: child-eye-level tracking angle
+    emotion: 新鲜、惊喜、尚未形成明确问题
+    action: 小墨菲牵着父母进入市场，视线被蔬果摊吸引
+    composition: 三人位于左中部，前景番茄形成纵深，右侧摊位引导视线
+    keyframe: ../keyframes/scene_01_shot_001.png
+    status: approved
+  - id: scene_01_shot_002
+    source_shot: shot-001
+    key_time: "00:02.8"
+    shot_type: emotional medium close-up
+    lens: 50mm
+    camera_angle: eye-level
+    emotion: 专注好奇、求知欲被点燃
+    action: 小墨菲轻托番茄观察纹理，随后看向鸡蛋和青菜
+    composition: 女孩居中偏右，父母柔焦陪伴，食材形成前中后景
+    keyframe: ../keyframes/scene_01_shot_002.png
+    status: approved
+  - id: scene_01_shot_003
+    source_shot: shot-002
+    key_time: "00:06.5"
+    shot_type: over-the-shoulder product reveal
+    lens: 35mm
+    camera_angle: slight high three-quarter
+    emotion: 主动探索、得到父母鼓励
+    action: 小墨菲举起横屏 iPad 对准番茄、鸡蛋和青菜
+    composition: iPad 占前景三分之一，女孩侧脸和父母位于中景，蔬果摊为背景
+    keyframe: ../keyframes/scene_01_shot_003.png
+    status: approved

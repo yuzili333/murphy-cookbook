@@ -1,0 +1,17 @@
+scene: 2
+id: scene_02_kitchen
+title: 看懂之后一起做
+source_timecode: "00:49-00:55"
+location: loc_home_kitchen_evening_v1
+time_of_day: 傍晚
+story_beat: iPad 中已审核的示范转化为安全分工，父母处理危险步骤，小墨菲完成适龄任务。
+characters:
+  - char_murphy_v1
+  - char_father_v1
+  - char_mother_v1
+visual_style: style_warm_storybook_cinema_v1
+continuity_notes:
+  - 基础服装与市场一致，父亲加橄榄棕围裙，母亲加米色围裙。
+  - 小墨菲始终位于安全操作区，远离灶火。
+  - 番茄、鸡蛋、青菜、藤编菜篮和横屏 iPad 均需出现。
+

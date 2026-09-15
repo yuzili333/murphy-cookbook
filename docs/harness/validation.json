@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "scopes": {
+    "server": {
+      "requiredScripts": ["test:api", "build:server"]
+    },
+    "frontend": {
+      "requiredScripts": ["build:frontend"],
+      "optionalScripts": ["test:e2e"]
+    },
+    "ios": {
+      "manual": true
+    }
+  }
+}

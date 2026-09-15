@@ -14,19 +14,9 @@ struct AgentComposerView: View {
   @FocusState private var isFocused: Bool
 
   var body: some View {
-    Group {
-      if layoutMode == .landscape, !model.seasonalSuggestions.isEmpty {
-        HStack(alignment: .bottom, spacing: 16) {
-          SeasonalQuickInputs(model: model)
-            .frame(maxWidth: 350)
-          composerSurface
-        }
-      } else {
-        VStack(spacing: 10) {
-          SeasonalQuickInputs(model: model)
-          composerSurface
-        }
-      }
+    VStack(spacing: 10) {
+      SeasonalQuickInputs(model: model)
+      composerSurface
     }
     .frame(maxWidth: layoutMode.contentMaxWidth)
     .padding(.horizontal, layoutMode.horizontalPadding)
@@ -180,38 +170,46 @@ private struct SeasonalQuickInputs: View {
 
   var body: some View {
     if !model.seasonalSuggestions.isEmpty {
-      ScrollView(.horizontal) {
-        HStack(spacing: 8) {
-          ForEach(model.seasonalSuggestions) { suggestion in
-            let tone = SeasonalIngredientPalette.tone(for: suggestion.name)
-            Button {
-              model.selectSeasonalSuggestion(suggestion)
-            } label: {
-              IngredientEmojiName(name: suggestion.name)
-                .lineLimit(1)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(tone.color)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 44)
-                .background(MurphyTheme.surface, in: Capsule())
-                .overlay {
-                  Capsule().stroke(tone.color.opacity(0.34), lineWidth: 1)
-                }
-                .shadow(color: tone.color.opacity(0.08), radius: 5, y: 2)
+      VStack(alignment: .leading, spacing: 8) {
+        Label(model.text("时令食材", "Seasonal Ingredients"), systemImage: "leaf.fill")
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(MurphyTheme.herb)
+          .accessibilityIdentifier("seasonal-suggestions-title")
+
+        ScrollView(.horizontal) {
+          HStack(spacing: 8) {
+            ForEach(model.seasonalSuggestions) { suggestion in
+              let tone = SeasonalIngredientPalette.tone(for: suggestion.name)
+              Button {
+                model.selectSeasonalSuggestion(suggestion)
+              } label: {
+                IngredientEmojiName(name: suggestion.name)
+                  .lineLimit(1)
+                  .font(.subheadline.weight(.semibold))
+                  .foregroundStyle(tone.color)
+                  .padding(.horizontal, 14)
+                  .frame(minHeight: 44)
+                  .background(MurphyTheme.surface, in: Capsule())
+                  .overlay {
+                    Capsule().stroke(tone.color.opacity(0.34), lineWidth: 1)
+                  }
+                  .shadow(color: tone.color.opacity(0.08), radius: 5, y: 2)
+              }
+              .buttonStyle(.plain)
+              .help(suggestion.reason)
+              .accessibilityLabel(
+                model.text(
+                  "时令食材：\(suggestion.name)，\(suggestion.reason)",
+                  "Seasonal ingredient: \(suggestion.name), \(suggestion.reason)"
+                ))
+              .accessibilityIdentifier("seasonal-ingredient-\(suggestion.name)")
             }
-            .buttonStyle(.plain)
-            .help(suggestion.reason)
-            .accessibilityLabel(
-              model.text(
-                "时令食材：\(suggestion.name)，\(suggestion.reason)",
-                "Seasonal ingredient: \(suggestion.name), \(suggestion.reason)"
-              ))
-            .accessibilityIdentifier("seasonal-ingredient-\(suggestion.name)")
           }
+          .padding(.horizontal, 1)
         }
-        .padding(.horizontal, 1)
+        .scrollIndicators(.hidden)
       }
-      .scrollIndicators(.hidden)
+      .frame(maxWidth: .infinity, alignment: .leading)
       .disabled(model.isWorking)
       .accessibilityElement(children: .contain)
       .accessibilityIdentifier("seasonal-suggestions")

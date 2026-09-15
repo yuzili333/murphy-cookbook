@@ -1,0 +1,17 @@
+scene: 3
+id: scene_03_dinner
+title: 一顿饭的答案
+source_timecode: "00:55-01:00"
+location: loc_dining_table_v1
+time_of_day: 金色傍晚
+story_beat: 一家人分享完成的番茄炒蛋，小墨菲把求知转化为实践与自豪。
+characters:
+  - char_murphy_v1
+  - char_father_v1
+  - char_mother_v1
+visual_style: style_warm_storybook_cinema_v1
+continuity_notes:
+  - 成品固定为番茄炒蛋，置于餐桌中央。
+  - iPad 位于画面左侧并保留无字暖白屏幕，供后期叠加完成状态。
+  - 右侧与上方保留片尾标题安全空间。
+

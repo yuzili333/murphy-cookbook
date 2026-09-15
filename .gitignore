@@ -1,4 +1,7 @@
 node_modules/
+.venv/
+__pycache__/
+*.py[cod]
 dist/
 *.tsbuildinfo
 vite.config.js
@@ -32,6 +35,32 @@ covers
 demo-assets
 .DS_Store
 product-demo-report.pdf
+
+# Local Codex presentation build and review artifacts
+/.codex-finalizer/
+/.codex-ppt-build/
+
+# Generated reports and legacy server compilation output
+/competition/murphy-team-project-report-6slides*.pptx
+/dist-server/
+
+# Local storyboard production media; keep scripts, prompts and project metadata visible
+/competition/storyboard-workspace/**/exports/
+/competition/storyboard-workspace/**/out/
+/competition/storyboard-workspace/**/qa/
+/competition/storyboard-workspace/**/generation/
+/competition/storyboard-workspace/**/media/
+/competition/storyboard-workspace/**/*.png
+/competition/storyboard-workspace/**/*.jpg
+/competition/storyboard-workspace/**/*.jpeg
+/competition/storyboard-workspace/**/*.webp
+/competition/storyboard-workspace/**/*.mp4
+/competition/storyboard-workspace/**/*.mov
+/competition/storyboard-workspace/**/*.mp3
+/competition/storyboard-workspace/**/*.wav
+/competition/storyboard-workspace/**/*.aiff
+/competition/storyboard-workspace/**/*.m4a
+/competition/storyboard-workspace/**/*.xcresult/
 
 # iOS: local screenshots, test attachments, and build outputs
 /apps/ios/Artifacts/

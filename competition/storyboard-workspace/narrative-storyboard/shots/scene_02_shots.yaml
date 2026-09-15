@@ -1,0 +1,24 @@
+scene: 2
+shots:
+  - id: scene_02_shot_001
+    source_shot: shot-009
+    key_time: "00:50.0"
+    shot_type: collaborative medium-wide
+    lens: 35mm
+    camera_angle: eye-level
+    emotion: 专注、安心、分工明确
+    action: 小墨菲在水槽边清洗青菜，父亲在岛台切番茄，母亲检查 iPad 示范
+    composition: iPad 与小墨菲在左侧安全区，父亲居中，母亲与灶台在右侧
+    keyframe: ../keyframes/scene_02_shot_001.png
+    status: approved-after-fix
+  - id: scene_02_shot_002
+    source_shot: shot-009
+    key_time: "00:53.2"
+    shot_type: safety hero medium shot
+    lens: 50mm
+    camera_angle: eye-level from safe side of island
+    emotion: 信任、协作、期待
+    action: 母亲在灶台翻炒番茄鸡蛋，父亲陪在旁边，小墨菲站在岛台另一侧递出空盘
+    composition: 炒锅和母亲为主焦点，小墨菲由岛台分隔并保持安全距离
+    keyframe: ../keyframes/scene_02_shot_002.png
+    status: approved

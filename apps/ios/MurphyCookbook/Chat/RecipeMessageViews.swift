@@ -38,11 +38,25 @@ struct IngredientConfirmationMessageView: View {
       Button {
         model.recommendRecipes()
       } label: {
-        Label(model.text("推荐菜谱", "Find Recipes"), systemImage: "sparkles")
-          .frame(maxWidth: .infinity)
+        Group {
+          if model.isRecommendingRecipes {
+            HStack(spacing: 8) {
+              ProgressView()
+                .tint(.white)
+                .accessibilityIdentifier("recommend-recipes-progress")
+              Text(model.text("正在推荐…", "Finding Recipes…"))
+            }
+          } else {
+            Label(model.text("推荐菜谱", "Find Recipes"), systemImage: "sparkles")
+          }
+        }
+        .frame(maxWidth: .infinity)
       }
       .buttonStyle(MurphyPrimaryButtonStyle())
-      .disabled(model.activeIngredients.isEmpty || model.isWorking)
+      .disabled(
+        model.activeIngredients.isEmpty || model.isWorking || model.isRecommendingRecipes
+      )
+      .accessibilityValue(model.isRecommendingRecipes ? "loading" : "idle")
       .accessibilityIdentifier("recommend-recipes")
     }
     .padding(.top, 4)

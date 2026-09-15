@@ -1,0 +1,13 @@
+scene: 3
+shots:
+  - id: scene_03_shot_001
+    source_shot: shot-010
+    key_time: "00:57.5"
+    shot_type: final family wide
+    lens: 35mm
+    camera_angle: seated eye-level
+    emotion: 自豪、温暖、共同完成
+    action: 小墨菲把番茄炒蛋摆到桌中央，父母微笑看向她
+    composition: 成品在前景中心，三人形成稳定三角构图，iPad 在左，右上留标题空间
+    keyframe: ../keyframes/scene_03_shot_001.png
+    status: approved

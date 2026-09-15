@@ -1,0 +1,14 @@
+{
+  "sourceDeviceImage": {"width": 2290, "height": 1700},
+  "screen": {"x": 80, "y": 54, "width": 2130, "height": 1590, "cornerRadius": 58},
+  "confirmationCards": [
+    {"name": "番茄", "x": 620, "y": 566, "width": 250, "height": 72},
+    {"name": "鸡蛋", "x": 874, "y": 566, "width": 250, "height": 72},
+    {"name": "青菜", "x": 1128, "y": 566, "width": 250, "height": 72}
+  ],
+  "recipeVideoSurface": {"x": 565, "y": 388, "width": 1160, "height": 650},
+  "recipeVideoButton": {"x": 750, "y": 1006, "width": 150, "height": 76},
+  "captureDevice": "iPad Pro 13-inch (M5)",
+  "captureOS": "iPadOS 26.5",
+  "orientation": "landscape"
+}
