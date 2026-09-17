@@ -151,7 +151,7 @@ final class MurphyCookbookUITests: XCTestCase {
     XCTAssertTrue(allElements["recipe-ui-demo-recipe"].exists)
   }
 
-  func testConversationSupportsTouchDragScrolling() {
+  func testConversationSupportsPressDragScrollingWithoutCardCorruption() {
     let app = makeApp(demo: true)
     XCUIDevice.shared.orientation = .portrait
     app.launch()
@@ -165,24 +165,35 @@ final class MurphyCookbookUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["洗切番茄"].waitForExistence(timeout: 3))
 
     let initialY = firstCard.frame.minY
+    let initialWidth = firstCard.frame.width
     let lowerPoint = chat.coordinate(withNormalizedOffset: CGVector(dx: 0.72, dy: 0.72))
     let upperPoint = chat.coordinate(withNormalizedOffset: CGVector(dx: 0.72, dy: 0.28))
-    lowerPoint.press(forDuration: 0.05, thenDragTo: upperPoint)
+    lowerPoint.press(forDuration: 0.3, thenDragTo: upperPoint)
     if abs(firstCard.frame.minY - initialY) <= 40 {
-      upperPoint.press(forDuration: 0.05, thenDragTo: lowerPoint)
+      upperPoint.press(forDuration: 0.3, thenDragTo: lowerPoint)
     }
 
     XCTAssertGreaterThan(
       abs(firstCard.frame.minY - initialY),
       40,
-      "The Exyte Chat UITableView should respond to a touch drag."
+      "The native conversation scroll view should respond to a press-and-drag gesture."
+    )
+    XCTAssertTrue(firstCard.exists)
+    XCTAssertEqual(
+      firstCard.frame.width,
+      initialWidth,
+      accuracy: 1,
+      "Dragging the conversation should not corrupt the recipe card layout."
     )
   }
 
   func testSettingsApplyImmediatelyAndDismiss() {
-    let app = makeApp()
+    let app = makeApp(demo: true)
     app.launch()
     XCTAssertTrue(app.buttons["open-settings"].waitForExistence(timeout: 8))
+    let recommendRecipes = app.buttons["recommend-recipes"]
+    XCTAssertTrue(recommendRecipes.waitForExistence(timeout: 3))
+    XCTAssertEqual(recommendRecipes.label, "推荐菜谱")
     app.buttons["open-settings"].tap()
 
     XCTAssertTrue(app.otherElements["settings-sheet"].waitForExistence(timeout: 3))
@@ -194,6 +205,19 @@ final class MurphyCookbookUITests: XCTestCase {
     XCTAssertTrue(app.buttons["Done"].exists)
     app.buttons["Done"].tap()
     XCTAssertFalse(app.otherElements["settings-sheet"].waitForExistence(timeout: 2))
+    XCTAssertEqual(recommendRecipes.label, "Find Recipes")
+    let englishWelcome = app.descendants(matching: .any)[
+      "Hi, little chef! Tell me what ingredients you have and I will find a kid-friendly recipe."
+    ]
+    XCTAssertTrue(
+      englishWelcome.waitForExistence(timeout: 3)
+    )
+    XCTAssertTrue(app.staticTexts["Seasonal Ingredients"].exists)
+    XCTAssertEqual(app.staticTexts["current-user-name"].label, "Jiabo")
+    XCTAssertEqual(
+      app.textFields["ingredient-input"].placeholderValue,
+      "Enter ingredients or ask a question"
+    )
   }
 
   func testRecipeVideoUsesLargeBrandedPlayerWithCompleteControls() {
@@ -243,7 +267,7 @@ final class MurphyCookbookUITests: XCTestCase {
     app.launch()
 
     let sidebar = app.descendants(matching: .any)["history-sidebar"]
-    let sidebarButton = app.buttons["Show Sidebar"]
+    let sidebarButton = app.buttons["BackButton"]
     XCTAssertTrue(sidebarButton.waitForExistence(timeout: 8))
     XCTAssertFalse(sidebar.exists)
     sidebarButton.tap()

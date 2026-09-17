@@ -30,6 +30,7 @@ struct MurphyCookbookApp: App {
     WindowGroup {
       RootGateView(model: model)
         .modelContainer(persistence.container)
+        .environment(\.locale, Locale(identifier: model.locale.identifier))
         .task { await model.bootstrap() }
         .onChange(of: model.locale) { _, value in storedLocale = value.rawValue }
         .onChange(of: model.pronunciationEnabled) { _, value in storedPronunciation = value }
@@ -52,17 +53,17 @@ struct MurphyCookbookApp: App {
     }
     .commands {
       CommandGroup(replacing: .newItem) {
-        Button("New Conversation") { model.createConversation() }
+        Button(model.text("新建对话", "New Conversation")) { model.createConversation() }
           .keyboardShortcut("n", modifiers: .command)
       }
       CommandMenu("Murphy") {
-        Button("Focus Ingredient Input") {
+        Button(model.text("聚焦食材输入", "Focus Ingredient Input")) {
           NotificationCenter.default.post(name: .focusMurphyComposer, object: nil)
         }
         .keyboardShortcut("k", modifiers: .command)
       }
       CommandGroup(replacing: .appSettings) {
-        Button("Settings") { model.presentedSheet = .settings }
+        Button(model.text("设置", "Settings")) { model.presentedSheet = .settings }
           .keyboardShortcut(",", modifiers: .command)
       }
     }

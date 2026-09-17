@@ -31,13 +31,13 @@ struct AgentMessageView: View {
     HStack(alignment: .top, spacing: 10) {
       Spacer(minLength: layoutMode == .landscape ? 180 : 72)
       VStack(alignment: .trailing, spacing: 5) {
-        Text("嘉宝")
+        Text(model.text("嘉宝", "Jiabo"))
           .font(.caption.weight(.semibold))
           .foregroundStyle(MurphyTheme.primary.opacity(0.82))
           .accessibilityIdentifier("current-user-name")
         UserMessageBubble(message: message)
       }
-      JiaboAvatar()
+      JiaboAvatar(model: model)
     }
   }
 
@@ -78,11 +78,14 @@ struct AgentMessageView: View {
   }
 
   private var visibleText: String {
-    model.streamingMessageID == message.id ? model.streamingText : message.text
+    model.streamingMessageID == message.id
+      ? model.streamingText
+      : model.localizedMessageText(for: message)
   }
 }
 
 private struct JiaboAvatar: View {
+  let model: AppModel
   @ScaledMetric(relativeTo: .body) private var avatarSize = 42.0
 
   var body: some View {
@@ -97,7 +100,7 @@ private struct JiaboAvatar: View {
         Circle().stroke(MurphyTheme.pageEdge.opacity(0.8), lineWidth: 1)
       }
       .shadow(color: MurphyTheme.shadow.opacity(0.08), radius: 5, y: 2)
-      .accessibilityLabel("嘉宝")
+      .accessibilityLabel(model.text("嘉宝", "Jiabo"))
       .accessibilityIdentifier("current-user-avatar")
   }
 }
@@ -241,7 +244,7 @@ private struct AgentResponseContent: View {
         )
       }
     } else if !message.text.isEmpty {
-      MarkdownView(text: message.text)
+      MarkdownView(text: model.localizedMessageText(for: message))
         .textSelection(.enabled)
     }
   }

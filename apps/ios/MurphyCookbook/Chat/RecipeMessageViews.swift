@@ -72,16 +72,8 @@ private struct IngredientToken: View {
       Button {
         Task { await model.loadKnowledge(for: ingredient) }
       } label: {
-        HStack(spacing: 5) {
-          Text(ingredient.name)
-            .font(.subheadline.weight(.semibold))
-            .lineLimit(1)
-          if let emoji = IngredientEmoji.displaySymbol(for: ingredient) {
-            Text(emoji)
-              .accessibilityHidden(true)
-          }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        IngredientItemLabel(name: ingredient.name)
+          .frame(maxWidth: .infinity, alignment: .leading)
       }
       .buttonStyle(.plain)
       .accessibilityHint(model.text("查看食材知识", "Show ingredient notes"))
@@ -559,20 +551,13 @@ private struct RecipeIngredientList: View {
             ingredient: Ingredient(name: ingredient.name, quantity: ingredient.quantity)
           )
         } label: {
-          HStack(spacing: 5) {
-            IngredientEmojiName(name: ingredient.name)
-            if !ingredient.quantity.isEmpty {
-              Text(ingredient.quantity)
-                .foregroundStyle(.secondary)
+          IngredientItemLabel(name: ingredient.name, quantity: ingredient.quantity)
+            .padding(.horizontal, 11)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .background(MurphyTheme.softSurface, in: Capsule())
+            .overlay {
+              Capsule().stroke(MurphyTheme.pageEdge.opacity(0.56), lineWidth: 1)
             }
-          }
-          .font(.caption.weight(.medium))
-          .padding(.horizontal, 11)
-          .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-          .background(MurphyTheme.softSurface, in: Capsule())
-          .overlay {
-            Capsule().stroke(MurphyTheme.pageEdge.opacity(0.56), lineWidth: 1)
-          }
         }
         .buttonStyle(.plain)
         .hoverEffect(.highlight)
@@ -583,6 +568,35 @@ private struct RecipeIngredientList: View {
           model.text("了解产地、产期和营养价值", "Learn about origin, season, and nutrition")
         )
         .accessibilityIdentifier("recipe-ingredient-\(ingredient.name)")
+      }
+    }
+  }
+}
+
+private struct IngredientItemLabel: View {
+  let name: String
+  var quantity: String?
+
+  init(name: String, quantity: String? = nil) {
+    self.name = name
+    self.quantity = quantity
+  }
+
+  var body: some View {
+    HStack(spacing: 5) {
+      if let emoji = IngredientEmoji.displaySymbol(forName: name) {
+        Text(emoji)
+          .font(.body)
+          .accessibilityHidden(true)
+      }
+      Text(name)
+        .font(.subheadline.weight(.semibold))
+        .lineLimit(1)
+      if let quantity, !quantity.isEmpty {
+        Text(quantity)
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
       }
     }
   }

@@ -3,6 +3,13 @@ import Foundation
 public enum AppLocale: String, Codable, CaseIterable, Sendable {
   case zh
   case en
+
+  public var identifier: String {
+    switch self {
+    case .zh: "zh-Hans"
+    case .en: "en"
+    }
+  }
 }
 
 public enum IngredientSource: String, Codable, Sendable {

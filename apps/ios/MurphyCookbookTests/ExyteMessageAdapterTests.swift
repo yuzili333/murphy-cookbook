@@ -27,6 +27,9 @@ final class ExyteMessageAdapterTests: XCTestCase {
       "images/tomato.jpg"
     )
     XCTAssertEqual(message.customData["murphy-delivery-state"] as? String, "streaming")
+
+    let englishMessage = ExyteMessageAdapter.message(from: domain, currentUserName: "Jiabo")
+    XCTAssertEqual(englishMessage.user.name, "Jiabo")
   }
 
   func testMapsAssistantFailureAsDeliveredCustomContent() {

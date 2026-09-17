@@ -10,7 +10,7 @@ struct SidebarView: View {
     let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !query.isEmpty else { return model.sessions }
     return model.sessions.filter { session in
-      session.title.localizedCaseInsensitiveContains(query)
+      model.conversationTitle(for: session).localizedCaseInsensitiveContains(query)
         || session.messages.contains { $0.text.localizedCaseInsensitiveContains(query) }
     }
   }
@@ -20,7 +20,8 @@ struct SidebarView: View {
       Section {
         ForEach(filteredSessions) { session in
           ConversationRow(
-            session: session,
+            sessionID: session.id,
+            title: model.conversationTitle(for: session),
             isSelected: session.id == model.activeSessionID,
             deleteTitle: model.text("删除对话", "Delete conversation"),
             onDelete: { delete(session.id) }
@@ -89,14 +90,15 @@ struct SidebarView: View {
 }
 
 private struct ConversationRow: View {
-  let session: ChatSession
+  let sessionID: String
+  let title: String
   let isSelected: Bool
   let deleteTitle: String
   let onDelete: () -> Void
 
   var body: some View {
     HStack(spacing: 8) {
-      Text(session.title)
+      Text(title)
         .font(.system(.headline, design: .serif, weight: .semibold))
         .foregroundStyle(.primary)
         .lineLimit(1)
@@ -111,7 +113,7 @@ private struct ConversationRow: View {
       .buttonStyle(.borderless)
       .foregroundStyle(.secondary)
       .accessibilityLabel(deleteTitle)
-      .accessibilityIdentifier("delete-conversation-\(session.id)")
+      .accessibilityIdentifier("delete-conversation-\(sessionID)")
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.vertical, 2)

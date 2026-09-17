@@ -2,13 +2,6 @@ import ExyteChat
 import MurphyCore
 
 enum ExyteMessageAdapter {
-  private static let currentUser = User(
-    id: "murphy-user",
-    name: "嘉宝",
-    avatarURL: nil,
-    isCurrentUser: true
-  )
-
   private static let murphy = User(
     id: "murphy-agent",
     name: "Murphy",
@@ -16,11 +9,15 @@ enum ExyteMessageAdapter {
     isCurrentUser: false
   )
 
-  static func messages(from messages: [ChatMessage]) -> [ExyteChat.Message] {
-    messages.map(message(from:))
+  static func messages(from messages: [ChatMessage], currentUserName: String = "嘉宝")
+    -> [ExyteChat.Message]
+  {
+    messages.map { message(from: $0, currentUserName: currentUserName) }
   }
 
-  static func message(from message: ChatMessage) -> ExyteChat.Message {
+  static func message(from message: ChatMessage, currentUserName: String = "嘉宝")
+    -> ExyteChat.Message
+  {
     var customData: [String: any Sendable] = [
       "murphy-role": message.role.rawValue,
       "murphy-delivery-state": message.effectiveDeliveryState.rawValue,
@@ -30,11 +27,20 @@ enum ExyteMessageAdapter {
     }
     return ExyteChat.Message(
       id: message.id,
-      user: message.role == .user ? currentUser : murphy,
+      user: message.role == .user ? currentUser(named: currentUserName) : murphy,
       status: status(for: message.effectiveDeliveryState),
       createdAt: message.createdAt,
       text: message.text,
       customData: customData
+    )
+  }
+
+  private static func currentUser(named name: String) -> User {
+    User(
+      id: "murphy-user",
+      name: name,
+      avatarURL: nil,
+      isCurrentUser: true
     )
   }
 

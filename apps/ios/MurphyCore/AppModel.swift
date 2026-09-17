@@ -28,6 +28,16 @@ public enum StreamRetryRequest: Hashable, Sendable {
 public final class AppModel {
   private static let recipeDetailCacheVersion = "guided-v5-parent-risk"
   private static let recipeRecommendationCacheVersion = "compact-v3-capture"
+  private static let welcomeTextZH =
+    "嗨，小厨师！告诉我你有哪些食材，我会推荐适合小朋友的营养菜谱。"
+  private static let welcomeTextEN =
+    "Hi, little chef! Tell me what ingredients you have and I will find a kid-friendly recipe."
+  private static let legacyWelcomeTexts: Set<String> = [
+    welcomeTextZH,
+    welcomeTextEN,
+    "嗨，小厨师！把家里的食材告诉我，我们一起想想今天做什么。",
+    "Hi, little chef! Tell me what you have, and we'll decide what to cook.",
+  ]
   // The detail API deliberately salvages any complete steps from a truncated model response.
   // Keep the iOS acceptance rule aligned with the server and web client so usable details do
   // not become false failures just because the provider returned fewer than the requested five.
@@ -91,6 +101,18 @@ public final class AppModel {
 
   public func text(_ zh: String, _ en: String) -> String { isEnglish ? en : zh }
 
+  public func conversationTitle(for session: ChatSession) -> String {
+    guard Self.isDefaultConversationTitle(session.title) else { return session.title }
+    return text("新对话", "New Conversation")
+  }
+
+  public func localizedMessageText(for message: ChatMessage) -> String {
+    guard message.role == .assistant, Self.legacyWelcomeTexts.contains(message.text) else {
+      return message.text
+    }
+    return text(Self.welcomeTextZH, Self.welcomeTextEN)
+  }
+
   public func bootstrap() async {
     do {
       sessions = try persistence.chats.load()
@@ -137,12 +159,12 @@ public final class AppModel {
   public func createConversation() {
     let message = ChatMessage(
       role: .assistant,
-      text: text(
-        "嗨，小厨师！告诉我你有哪些食材，我会推荐适合小朋友的营养菜谱。",
-        "Hi, little chef! Tell me what ingredients you have and I will find a kid-friendly recipe."
-      )
+      text: text(Self.welcomeTextZH, Self.welcomeTextEN)
     )
-    let session = ChatSession(messages: [message])
+    let session = ChatSession(
+      title: text("新对话", "New Conversation"),
+      messages: [message]
+    )
     sessions.insert(session, at: 0)
     activeSessionID = session.id
     try? persistence.chats.save(session)
@@ -697,7 +719,7 @@ public final class AppModel {
     mutateSession(id: targetSessionID) { session in
       session.messages.append(message)
       session.messages = Array(session.messages.suffix(40))
-      if session.title == "新对话", message.role == .user {
+      if Self.isDefaultConversationTitle(session.title), message.role == .user {
         session.title = String(message.text.prefix(24))
       }
       session.updatedAt = .now
@@ -826,6 +848,10 @@ public final class AppModel {
   private func localized(_ error: Error) -> String {
     if isEnglish { return "The request failed. Please try again." }
     return (error as? LocalizedError)?.errorDescription ?? "请求失败，请稍后重试。"
+  }
+
+  private static func isDefaultConversationTitle(_ title: String) -> Bool {
+    title == "新对话" || title == "New Conversation"
   }
 
   private func persistSettings() {

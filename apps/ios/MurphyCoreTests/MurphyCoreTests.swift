@@ -296,6 +296,13 @@ final class MurphyCoreTests: XCTestCase {
     )
     first.setLocale(.en)
     first.setPronunciationEnabled(false)
+    first.createConversation()
+
+    XCTAssertEqual(first.activeSession?.title, "New Conversation")
+    XCTAssertEqual(
+      first.conversationTitle(for: ChatSession(title: "新对话")),
+      "New Conversation"
+    )
 
     let restored = AppModel(
       api: APIClient(baseURL: URL(string: "https://example.test/api/v1")!),
@@ -304,6 +311,33 @@ final class MurphyCoreTests: XCTestCase {
     )
     XCTAssertEqual(restored.locale, .en)
     XCTAssertFalse(restored.pronunciationEnabled)
+  }
+
+  @MainActor
+  func testDefaultWelcomeTextFollowsCurrentLocale() throws {
+    let persistence = try PersistenceController(inMemory: true)
+    let defaults = UserDefaults(suiteName: "MurphyCoreTests.\(UUID().uuidString)")!
+    let model = AppModel(
+      api: APIClient(baseURL: URL(string: "https://example.test/api/v1")!),
+      persistence: persistence,
+      defaults: defaults
+    )
+    let persistedWelcome = ChatMessage(
+      role: .assistant,
+      text: "嗨，小厨师！告诉我你有哪些食材，我会推荐适合小朋友的营养菜谱。"
+    )
+
+    model.setLocale(.zh)
+    XCTAssertEqual(
+      model.localizedMessageText(for: persistedWelcome),
+      "嗨，小厨师！告诉我你有哪些食材，我会推荐适合小朋友的营养菜谱。"
+    )
+
+    model.setLocale(.en)
+    XCTAssertEqual(
+      model.localizedMessageText(for: persistedWelcome),
+      "Hi, little chef! Tell me what ingredients you have and I will find a kid-friendly recipe."
+    )
   }
 
   @MainActor

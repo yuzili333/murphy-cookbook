@@ -1,7 +1,7 @@
-import ExyteChat
 import MurphyCore
 import PhotosUI
 import SwiftUI
+import UIKit
 
 struct AgentChatView: View {
   let model: AppModel
@@ -11,14 +11,9 @@ struct AgentChatView: View {
   @State private var photoSelection: PhotosPickerItem?
   @State private var speechRecognizer = SpeechRecognizerService()
   @State private var speechPlayback = SpeechPlaybackService()
-  @State private var scrollTarget: ScrollToParams?
 
   private var domainMessages: [ChatMessage] {
     model.activeSession?.messages ?? []
-  }
-
-  private var exyteMessages: [ExyteChat.Message] {
-    ExyteMessageAdapter.messages(from: domainMessages)
   }
 
   private var latestIngredientMessageID: String? {
@@ -26,20 +21,41 @@ struct AgentChatView: View {
   }
 
   var body: some View {
-    ExyteChat.ChatView(messages: exyteMessages, chatType: .conversation) { draft in
-      send(draft)
-    } messageBuilder: { parameters in
-      if let message = domainMessages.first(where: { $0.id == parameters.message.id }) {
-        AgentMessageView(
-          model: model,
-          message: message,
-          markdownStore: markdownStore,
-          speech: speechPlayback,
-          showsIngredientControls: message.id == latestIngredientMessageID,
-          layoutMode: layoutMode
-        )
+    VStack(spacing: 0) {
+      ScrollViewReader { proxy in
+        ScrollView {
+          LazyVStack(spacing: 0) {
+            ForEach(domainMessages) { message in
+              AgentMessageView(
+                model: model,
+                message: message,
+                markdownStore: markdownStore,
+                speech: speechPlayback,
+                showsIngredientControls: message.id == latestIngredientMessageID,
+                layoutMode: layoutMode
+              )
+              .id(message.id)
+            }
+          }
+          .padding(.top, 22)
+          .padding(.bottom, 18)
+          .background(IndirectScrollInputBridge())
+        }
+        .defaultScrollAnchor(.bottom)
+        .scrollDismissesKeyboard(.interactively)
+        .id(model.activeSessionID)
+        .onChange(of: model.selectedRecipeID) { _, recipeID in
+          guard let recipeID,
+            let message = domainMessages.last(where: { message in
+              message.recipes.contains(where: { $0.id == recipeID })
+            })
+          else { return }
+          withAnimation(.easeInOut(duration: 0.25)) {
+            proxy.scrollTo(message.id, anchor: .center)
+          }
+        }
       }
-    } inputViewBuilder: { _ in
+
       AgentComposerView(
         model: model,
         photoSelection: $photoSelection,
@@ -47,15 +63,6 @@ struct AgentChatView: View {
         layoutMode: layoutMode
       )
     }
-    .setAvailableInputs([.text])
-    .showDateHeaders(false)
-    .showMessageMenuOnLongPress(false)
-    .showNetworkConnectionProblem(false)
-    .showScrollToBottomButton(true)
-    .isScrollEnabled(true)
-    .keyboardDismissMode(.interactive)
-    .contentInsets(top: 22, bottom: 18, left: 0, right: 0)
-    .scrollTo(scrollTarget)
     .background(AgentBackground())
     .tint(MurphyTheme.primary)
     .background {
@@ -70,25 +77,12 @@ struct AgentChatView: View {
     .onChange(of: domainMessages.count, initial: true) { _, _ in
       markdownStore.retain(messageIDs: Set(domainMessages.map(\.id)))
     }
-    .onChange(of: model.selectedRecipeID) { _, recipeID in
-      guard let recipeID,
-        let message = domainMessages.last(where: { message in
-          message.recipes.contains(where: { $0.id == recipeID })
-        })
-      else { return }
-      scrollTarget = ScrollToParams(messageID: message.id, position: .middle)
-    }
     .onChange(of: photoSelection) { _, item in
       loadPhoto(item)
     }
     .onChange(of: speechRecognizer.errorMessage) { _, value in
       if let value { model.errorMessage = value }
     }
-  }
-
-  private func send(_ draft: DraftMessage) {
-    model.inputText = draft.text
-    model.submitText()
   }
 
   private func loadPhoto(_ item: PhotosPickerItem?) {
@@ -101,6 +95,145 @@ struct AgentChatView: View {
     }
   }
 
+}
+
+private struct IndirectScrollInputBridge: UIViewRepresentable {
+  func makeUIView(context: Context) -> ProbeView {
+    let view = ProbeView()
+    DispatchQueue.main.async { [weak view] in
+      view?.installIndirectScrollRecognizer()
+    }
+    return view
+  }
+
+  func updateUIView(_ uiView: ProbeView, context: Context) {
+    uiView.installIndirectScrollRecognizer()
+  }
+
+  final class ProbeView: UIView, UIGestureRecognizerDelegate {
+    private weak var scrollView: UIScrollView?
+    private var previousTranslationY = CGFloat.zero
+    private var pendingDeltaY = CGFloat.zero
+    private var fallbackStartOffsetY: CGFloat?
+    private var isFallbackScheduled = false
+
+    private lazy var indirectScrollRecognizer: UIPanGestureRecognizer = {
+      let recognizer = UIPanGestureRecognizer(
+        target: self,
+        action: #selector(handleIndirectScroll(_:))
+      )
+      recognizer.allowedScrollTypesMask = .all
+      recognizer.cancelsTouchesInView = false
+      recognizer.delegate = self
+      recognizer.name = "Murphy conversation indirect scroll"
+      return recognizer
+    }()
+
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      installIndirectScrollRecognizer()
+    }
+
+    override func didMoveToSuperview() {
+      super.didMoveToSuperview()
+      installIndirectScrollRecognizer()
+    }
+
+    func installIndirectScrollRecognizer() {
+      var ancestor = superview
+      while let view = ancestor {
+        if let candidate = view as? UIScrollView {
+          guard scrollView !== candidate else { return }
+
+          scrollView?.removeGestureRecognizer(indirectScrollRecognizer)
+          scrollView = candidate
+
+          // UIKit normally handles these events itself. SwiftUI's hosting scroll
+          // view can lose them when interactive message content participates in
+          // gesture arbitration, so route indirect input through one dedicated
+          // recognizer and leave touch dragging on the native pan recognizer.
+          candidate.addGestureRecognizer(indirectScrollRecognizer)
+          candidate.panGestureRecognizer.allowedScrollTypesMask = .all
+          return
+        }
+        ancestor = view.superview
+      }
+    }
+
+    @objc private func handleIndirectScroll(_ recognizer: UIPanGestureRecognizer) {
+      guard let scrollView else { return }
+
+      switch recognizer.state {
+      case .began:
+        previousTranslationY = recognizer.translation(in: scrollView).y
+        scrollView.flashScrollIndicators()
+      case .changed:
+        let translationY = recognizer.translation(in: scrollView).y
+        let deltaY = translationY - previousTranslationY
+        previousTranslationY = translationY
+        pendingDeltaY += deltaY
+        fallbackStartOffsetY = fallbackStartOffsetY ?? scrollView.contentOffset.y
+
+        guard !isFallbackScheduled else { return }
+        isFallbackScheduled = true
+
+        // Give the hosting scroll view the current event first. Apply the delta
+        // ourselves only when its native recognizer left the offset unchanged.
+        DispatchQueue.main.async { [weak self, weak scrollView] in
+          guard let self else { return }
+          defer {
+            pendingDeltaY = 0
+            fallbackStartOffsetY = nil
+            isFallbackScheduled = false
+          }
+          guard let scrollView, let fallbackStartOffsetY,
+            abs(scrollView.contentOffset.y - fallbackStartOffsetY) < 0.5
+          else { return }
+
+          let minimumY = -scrollView.adjustedContentInset.top
+          let maximumY = max(
+            minimumY,
+            scrollView.contentSize.height
+              - scrollView.bounds.height
+              + scrollView.adjustedContentInset.bottom
+          )
+          let targetY = min(
+            maximumY,
+            max(minimumY, scrollView.contentOffset.y - pendingDeltaY)
+          )
+          scrollView.setContentOffset(
+            CGPoint(x: scrollView.contentOffset.x, y: targetY),
+            animated: false
+          )
+        }
+      case .ended, .cancelled, .failed:
+        previousTranslationY = 0
+      default:
+        break
+      }
+    }
+
+    func gestureRecognizer(
+      _ gestureRecognizer: UIGestureRecognizer,
+      shouldReceive event: UIEvent
+    ) -> Bool {
+      event.type == .scroll
+    }
+
+    func gestureRecognizer(
+      _ gestureRecognizer: UIGestureRecognizer,
+      shouldReceive touch: UITouch
+    ) -> Bool {
+      false
+    }
+
+    func gestureRecognizer(
+      _ gestureRecognizer: UIGestureRecognizer,
+      shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+      true
+    }
+  }
 }
 
 private struct StreamingMarkdownBridge: View {
