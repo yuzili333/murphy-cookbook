@@ -1,0 +1,233 @@
+[
+  {
+    "shot": "01-onboarding",
+    "inFrame": 0,
+    "outFrame": 300,
+    "durationSeconds": 10,
+    "sourceIntervals": [
+      [
+        "opening",
+        0,
+        5
+      ],
+      [
+        "opening",
+        8.5,
+        9.5
+      ],
+      [
+        "opening",
+        16.5,
+        17.5
+      ],
+      [
+        "opening",
+        17.5,
+        18.5
+      ],
+      [
+        "opening",
+        18.5,
+        19.5
+      ],
+      [
+        "opening",
+        19.5,
+        20.5
+      ]
+    ],
+    "output": "/Users/yuzili/Projects/murphy-cookbook/competition/storyboard-workspace/data/projects/project-murphy-ipad-product-180s/post/shots/01-onboarding.mp4"
+  },
+  {
+    "shot": "02-language",
+    "inFrame": 300,
+    "outFrame": 660,
+    "durationSeconds": 12,
+    "sourceIntervals": [
+      [
+        "language",
+        15,
+        18
+      ],
+      [
+        "language",
+        44,
+        46
+      ],
+      [
+        "language",
+        74,
+        78
+      ],
+      [
+        "language",
+        97.8,
+        97.9
+      ]
+    ],
+    "output": "/Users/yuzili/Projects/murphy-cookbook/competition/storyboard-workspace/data/projects/project-murphy-ipad-product-180s/post/shots/02-language.mp4"
+  },
+  {
+    "shot": "03-photo",
+    "inFrame": 660,
+    "outFrame": 1140,
+    "durationSeconds": 16,
+    "sourceIntervals": [
+      [
+        "main",
+        4.5,
+        20.5
+      ]
+    ],
+    "output": "/Users/yuzili/Projects/murphy-cookbook/competition/storyboard-workspace/data/projects/project-murphy-ipad-product-180s/post/shots/03-photo.mp4"
+  },
+  {
+    "shot": "04-recognition",
+    "inFrame": 1140,
+    "outFrame": 1260,
+    "durationSeconds": 4,
+    "sourceIntervals": [
+      [
+        "main",
+        20.5,
+        24.5
+      ]
+    ],
+    "output": "/Users/yuzili/Projects/murphy-cookbook/competition/storyboard-workspace/data/projects/project-murphy-ipad-product-180s/post/shots/04-recognition.mp4"
+  },
+  {
+    "shot": "05-confirm",
+    "inFrame": 1260,
+    "outFrame": 1740,
+    "durationSeconds": 16,
+    "sourceIntervals": [
+      [
+        "main",
+        24.5,
+        30.5
+      ]
+    ],
+    "output": "/Users/yuzili/Projects/murphy-cookbook/competition/storyboard-workspace/data/projects/project-murphy-ipad-product-180s/post/shots/05-confirm.mp4"
+  },
+  {
+    "shot": "06-knowledge",
+    "inFrame": 1740,
+    "outFrame": 2220,
+    "durationSeconds": 16,
+    "sourceIntervals": [
+      [
+        "main",
+        29.5,
+        39.5
+      ],
+      [
+        "knowledge",
+        48,
+        48.1
+      ],
+      [
+        "knowledge",
+        68,
+        70
+      ]
+    ],
+    "output": "/Users/yuzili/Projects/murphy-cookbook/competition/storyboard-workspace/data/projects/project-murphy-ipad-product-180s/post/shots/06-knowledge.mp4"
+  },
+  {
+    "shot": "07-recommend",
+    "inFrame": 2220,
+    "outFrame": 2820,
+    "durationSeconds": 20,
+    "sourceIntervals": [
+      [
+        "main",
+        39.5,
+        59.5
+      ]
+    ],
+    "output": "/Users/yuzili/Projects/murphy-cookbook/competition/storyboard-workspace/data/projects/project-murphy-ipad-product-180s/post/shots/07-recommend.mp4"
+  },
+  {
+    "shot": "08-nutrition-hero",
+    "inFrame": 2820,
+    "outFrame": 3510,
+    "durationSeconds": 23,
+    "sourceIntervals": [
+      [
+        "card",
+        0,
+        23
+      ]
+    ],
+    "output": "/Users/yuzili/Projects/murphy-cookbook/competition/storyboard-workspace/data/projects/project-murphy-ipad-product-180s/post/shots/08-nutrition-hero.mp4"
+  },
+  {
+    "shot": "09-steps-hero",
+    "inFrame": 3510,
+    "outFrame": 4320,
+    "durationSeconds": 27,
+    "sourceIntervals": [
+      [
+        "main",
+        690,
+        717
+      ]
+    ],
+    "output": "/Users/yuzili/Projects/murphy-cookbook/competition/storyboard-workspace/data/projects/project-murphy-ipad-product-180s/post/shots/09-steps-hero.mp4"
+  },
+  {
+    "shot": "10-nutrition-revisit",
+    "inFrame": 4320,
+    "outFrame": 4680,
+    "durationSeconds": 12,
+    "sourceIntervals": [
+      [
+        "card",
+        23,
+        35
+      ]
+    ],
+    "output": "/Users/yuzili/Projects/murphy-cookbook/competition/storyboard-workspace/data/projects/project-murphy-ipad-product-180s/post/shots/10-nutrition-revisit.mp4"
+  },
+  {
+    "shot": "11-cooking-video",
+    "inFrame": 4680,
+    "outFrame": 5220,
+    "durationSeconds": 18,
+    "sourceIntervals": [
+      [
+        "video",
+        116,
+        134
+      ]
+    ],
+    "output": "/Users/yuzili/Projects/murphy-cookbook/competition/storyboard-workspace/data/projects/project-murphy-ipad-product-180s/post/shots/11-cooking-video.mp4"
+  },
+  {
+    "shot": "12-return",
+    "inFrame": 5220,
+    "outFrame": 5400,
+    "durationSeconds": 6,
+    "sourceIntervals": [
+      [
+        "video",
+        169,
+        171
+      ],
+      [
+        "card",
+        0,
+        4
+      ]
+    ],
+    "output": "/Users/yuzili/Projects/murphy-cookbook/competition/storyboard-workspace/data/projects/project-murphy-ipad-product-180s/post/shots/12-return.mp4"
+  },
+  {
+    "shot": "13-school-endcard",
+    "inFrame": 5400,
+    "outFrame": 5490,
+    "durationSeconds": 3,
+    "source": "approved official logo and school styleframe",
+    "output": "/Users/yuzili/Projects/murphy-cookbook/competition/storyboard-workspace/data/projects/project-murphy-ipad-product-180s/post/shots/13-school-endcard.mp4"
+  }
+]

@@ -534,7 +534,7 @@ final class MurphyCoreTests: XCTestCase {
     let ingredients = [Ingredient(name: "番茄"), Ingredient(name: "鸡蛋")]
     let original = model.recipeDetailCacheKey(recipe, ingredients: ingredients)
 
-    XCTAssertTrue(original.hasPrefix("guided-v4:番茄炒蛋:"))
+    XCTAssertTrue(original.hasPrefix("guided-v5-parent-risk:番茄炒蛋:"))
     XCTAssertNotEqual(
       original,
       model.recipeDetailCacheKey(

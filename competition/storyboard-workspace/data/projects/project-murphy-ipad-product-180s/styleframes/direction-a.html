@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>小墨菲｜方向 A 静态 styleframe</title>
+  <style>
+    :root {
+      --cream: #fff8ea;
+      --surface: #fffef8;
+      --soft: #f8eee7;
+      --edge: #ead7b9;
+      --jam: #b84e5f;
+      --herb: #3f7566;
+      --ink: #34252d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 0 80px;
+      background: #e9e2d9;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+    .viewer-note {
+      max-width: 1920px;
+      margin: 0 auto 18px;
+      padding: 0 28px;
+      font-size: 22px;
+      line-height: 1.55;
+    }
+    .viewer-note strong { color: var(--jam); }
+    .frame {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      margin: 0 auto 42px;
+      overflow: hidden;
+      background: var(--cream);
+      box-shadow: 0 16px 56px #4f35312e;
+    }
+    .frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 70% 80% at 50% 42%, #fffef8 0%, #fff8ea 74%, #f8eee7 100%);
+    }
+    .device-preview {
+      position: absolute;
+      left: 352px;
+      top: 54px;
+      width: 1216px;
+      height: 912px;
+      padding: 8px;
+      border-radius: 31px;
+      background: #1c191a;
+      box-shadow: 0 22px 54px #5a323936, 0 4px 14px #5a323921;
+    }
+    .screen {
+      position: relative;
+      width: 1200px;
+      height: 896px;
+      overflow: hidden;
+      border-radius: 24px;
+      background: var(--surface);
+    }
+    .screen > img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+    }
+    .focus {
+      position: absolute;
+      border: 4px solid var(--jam);
+      border-radius: 19px;
+      box-shadow: 0 0 0 5px #fffef8aa, 0 8px 24px #5a32392b;
+      pointer-events: none;
+    }
+    .focus-language { left: 30%; top: 28%; width: 40%; height: 15.5%; }
+    .focus-composer { left: 7.5%; top: 88.8%; width: 85%; height: 8%; }
+    .focus-nutrition { left: 43.3%; top: 17.8%; width: 17.8%; height: 8.2%; border-width: 3px; }
+    .caption-band {
+      position: absolute;
+      left: 276px;
+      right: 276px;
+      bottom: 20px;
+      min-height: 73px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 42px;
+      border: 1px solid var(--edge);
+      border-radius: 22px;
+      background: #34252dde;
+      box-shadow: 0 8px 20px #5a32391c;
+      color: #fffef8;
+      font-size: 33px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      line-height: 1.35;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .school-logo-panel {
+      position: absolute;
+      left: 280px;
+      top: 186px;
+      width: 1360px;
+      height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 42px 46px;
+      border: 1px solid var(--edge);
+      border-radius: 29px;
+      background: #fff;
+      box-shadow: 0 14px 34px #5a323912;
+    }
+    .caption-band.long-copy { font-size: 27px; white-space: normal; }
+    .school-logo-panel img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .school-idea {
+      position: absolute;
+      left: 220px;
+      right: 220px;
+      top: 507px;
+      color: #733f70;
+      font-size: 95px;
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: .04em;
+      text-align: center;
+    }
+    .school-motto {
+      position: absolute;
+      left: 250px;
+      right: 250px;
+      top: 657px;
+      color: var(--ink);
+      font-size: 43px;
+      font-weight: 600;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .school-signature {
+      position: absolute;
+      left: 595px;
+      right: 595px;
+      top: 795px;
+      padding: 21px 22px;
+      border-top: 2px solid var(--edge);
+      color: var(--jam);
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="viewer-note"><strong>方向 A｜暖白绘本聚焦</strong> · 静态构图预览。截图来自真实横屏 iPad Simulator；外围深色设备轮廓只用于 styleframe 排版预览，正式影片须替换为完整的真实模拟器录屏。镜头动效速度和声音需在后续测试。</div>
+
+  <section class="frame" id="frame-market" aria-label="菜市场开屏 styleframe">
+    <div class="device-preview"><div class="screen"><img src="captures/onboarding-upright.png" alt="真实小墨菲横屏菜市场开屏截图" /></div></div>
+    <div class="caption-band">社区菜市场，我来啦！好多好多菜啊，又可以买买买啦</div>
+  </section>
+
+  <section class="frame" id="frame-language" aria-label="语言控件聚焦 styleframe">
+    <div class="device-preview"><div class="screen"><img src="captures/language-settings-upright.png" alt="真实小墨菲横屏语言设置截图" /><div class="focus focus-language" aria-hidden="true"></div></div></div>
+    <div class="caption-band">正在打开菜谱智能体，双语模式，中英文启动切换！</div>
+  </section>
+
+  <section class="frame" id="frame-photo-entry" aria-label="照片入口聚焦 styleframe">
+    <div class="device-preview"><div class="screen"><img src="captures/blank-chat-upright.png" alt="真实小墨菲横屏空白中文对话截图" /><div class="focus focus-composer" aria-hidden="true"></div></div></div>
+    <div class="caption-band">选择一个食材，识别试试看。</div>
+  </section>
+
+  <section class="frame" id="frame-recipe-nutrition" aria-label="真实番茄炒蛋卡营养摘要聚焦 styleframe">
+    <div class="device-preview"><div class="screen"><img src="captures/recipe-nutrition-upright.png" alt="真实横屏 iPad 模拟器番茄炒蛋菜谱卡；由用户番茄照片识别后推荐生成" /><div class="focus focus-nutrition" aria-hidden="true"></div></div></div>
+    <div class="caption-band long-copy">wow，菜谱卡片出来啦，配料、用量统统都有，这些营养摘要我要记下来可以给小伙伴炫耀一番</div>
+  </section>
+
+  <section class="frame" id="frame-school-endcard" aria-label="温江嘉祥学校落版 styleframe">
+    <div class="school-logo-panel"><img src="../media/logo-jiaxiang.png" alt="用户提供的温江嘉祥外国语学校校区完整标识" /></div>
+    <div class="school-idea">37°C教育</div>
+    <div class="school-motto">做有故事的教育，办有温度的学校</div>
+    <div class="school-signature">2.1班 余一芯</div>
+  </section>
+
+  <div class="viewer-note">仅为已选视觉方向的静态预览：未使用 UI 测试预置菜谱，未生成可读 App UI；营养 hero 源于番茄照片→模型识别→真实推荐的同一模拟器会话。学校落版使用用户提供的校区长标识，正式片署名将按既定时间渐入。</div>
+</body>
+</html>

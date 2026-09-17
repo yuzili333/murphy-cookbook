@@ -12,6 +12,7 @@ struct AgentComposerView: View {
 
   @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
   @FocusState private var isFocused: Bool
+  @State private var isPhotoPickerPresented = false
 
   var body: some View {
     VStack(spacing: 10) {
@@ -28,6 +29,11 @@ struct AgentComposerView: View {
     .onReceive(NotificationCenter.default.publisher(for: .focusMurphyComposer)) { _ in
       isFocused = true
     }
+    .photosPicker(
+      isPresented: $isPhotoPickerPresented,
+      selection: $photoSelection,
+      matching: .images
+    )
   }
 
   @ViewBuilder
@@ -70,9 +76,12 @@ struct AgentComposerView: View {
         Button(action: openCamera) {
           Label(takePhotoTitle, systemImage: "camera")
         }
-        PhotosPicker(selection: $photoSelection, matching: .images) {
+        Button {
+          isPhotoPickerPresented = true
+        } label: {
           Label(choosePhotoTitle, systemImage: "photo.on.rectangle")
         }
+        .accessibilityIdentifier("choose-ingredient-photo")
       } label: {
         Image(systemName: "plus")
           .font(.title3.weight(.semibold))

@@ -26,8 +26,8 @@ public enum StreamRetryRequest: Hashable, Sendable {
 @MainActor
 @Observable
 public final class AppModel {
-  private static let recipeDetailCacheVersion = "guided-v4"
-  private static let recipeRecommendationCacheVersion = "compact-v2"
+  private static let recipeDetailCacheVersion = "guided-v5-parent-risk"
+  private static let recipeRecommendationCacheVersion = "compact-v3-capture"
   // The detail API deliberately salvages any complete steps from a truncated model response.
   // Keep the iOS acceptance rule aligned with the server and web client so usable details do
   // not become false failures just because the provider returned fewer than the requested five.
@@ -272,7 +272,7 @@ public final class AppModel {
   }
 
   public func loadKnowledge(for ingredient: Ingredient, force: Bool = false) async {
-    let key = "\(locale.rawValue):\(ingredient.normalizedName ?? ingredient.name)"
+    let key = "safe-v2:\(locale.rawValue):\(ingredient.normalizedName ?? ingredient.name)"
     selectedKnowledgeName = ingredient.name
     if !force,
       let cached: IngredientKnowledge = try? persistence.cache.value(

@@ -2,6 +2,12 @@ node_modules/
 .venv/
 __pycache__/
 *.py[cod]
+.cache/
+coverage/
+*.log
+*.swp
+*.swo
+*~
 dist/
 *.tsbuildinfo
 vite.config.js
@@ -42,6 +48,8 @@ product-demo-report.pdf
 
 # Generated reports and legacy server compilation output
 /competition/murphy-team-project-report-6slides*.pptx
+/competition/outputs/
+
 /dist-server/
 
 # Local storyboard production media; keep scripts, prompts and project metadata visible
@@ -58,9 +66,17 @@ product-demo-report.pdf
 /competition/storyboard-workspace/**/*.mov
 /competition/storyboard-workspace/**/*.mp3
 /competition/storyboard-workspace/**/*.wav
+
+# Source-backed assets and approved visual previews for the iPad 3:03 storyboard
 /competition/storyboard-workspace/**/*.aiff
 /competition/storyboard-workspace/**/*.m4a
 /competition/storyboard-workspace/**/*.xcresult/
+
+# Generated diagram/video media; keep the source, manifests and review notes
+/docs/diagrams/*.visual-check.*
+/docs/diagrams/murphy-flow-video/out/
+/docs/diagrams/murphy-flow-video/public/audio/
+/docs/diagrams/murphy-flow-video/public/textures/
 
 # iOS: local screenshots, test attachments, and build outputs
 /apps/ios/Artifacts/

@@ -382,7 +382,8 @@ private struct RecipeSummaryContent: View {
             Text(nutrition)
               .font(.callout)
               .foregroundStyle(.secondary)
-              .lineLimit(2)
+              .lineLimit(3)
+              .fixedSize(horizontal: false, vertical: true)
               .frame(maxWidth: .infinity, alignment: .leading)
           } else {
             Spacer(minLength: 0)

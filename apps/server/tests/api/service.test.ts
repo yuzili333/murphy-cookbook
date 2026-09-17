@@ -9,6 +9,7 @@ import {
 } from '../../service.js';
 import {
   generateCookingFeedback,
+  generateIngredientKnowledge,
   generateRecipeDetail,
   generateRecipePlan,
   isSiliconFlowConfigured,
@@ -1555,6 +1556,80 @@ test('generateRecipeDetail fills step fields from guided model output', async ()
     process.env.SILICONFLOW_API_KEY = originalKey;
   } else {
     delete process.env.SILICONFLOW_API_KEY;
+  }
+});
+
+test('generateRecipeDetail moves knife and hot-pan work to the adult when the model assigns it to a child', async () => {
+  const originalKey = process.env.SILICONFLOW_API_KEY;
+  const originalFetch = global.fetch;
+  process.env.SILICONFLOW_API_KEY = 'test-key';
+
+  try {
+    global.fetch = (async () => new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify({
+        steps: [
+          { title: '食材预处理', description: '本步骤食材：番茄；操作：番茄洗净后切成小块。', childAction: '孩子洗番茄并切成小块。', parentAction: '', requiresParentAssist: false },
+          { title: '热锅倒油', description: '操作：开中火加热平底锅，倒入少许油。', childAction: '孩子开火热锅。', parentAction: '', requiresParentAssist: false },
+          { title: '打散鸡蛋', description: '本步骤食材：鸡蛋；操作：把鸡蛋打入碗中搅匀。', parentAction: '', requiresParentAssist: false },
+          { title: '翻炒番茄', description: '操作：锅中放入番茄，翻炒至变软。', parentAction: '', requiresParentAssist: false },
+          { title: '装盘', description: '操作：待食物冷却后装盘。', parentAction: '', requiresParentAssist: false },
+        ],
+      }) } }],
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } })) as typeof fetch;
+
+    const result = await generateRecipeDetail(
+      { id: 'cp_001', nickname: 'Murphy', age: 8, tastePreferences: [], allergens: [], dietaryHabits: [] },
+      [
+        { id: 'ing_tomato', name: '番茄', normalizedName: '番茄', quantity: '1个', source: 'manual' },
+        { id: 'ing_egg', name: '鸡蛋', normalizedName: '鸡蛋', quantity: '2个', source: 'manual' },
+      ],
+      { id: 'recipe_live_safety', name: '番茄炒蛋', ageRange: '6-12 岁', difficulty: 'easy', estimatedTimeMinutes: 15 },
+    );
+
+    assert.equal(result.steps.length, 5);
+    assert.equal(result.steps[0].requiresParentAssist, true);
+    assert.match(result.steps[0].parentAction ?? '', /家长负责刀具切配/);
+    assert.match(result.steps[0].childAction ?? '', /刀具切配由家长完成/);
+    assert.equal(result.steps[1].requiresParentAssist, true);
+    assert.match(result.steps[1].parentAction ?? '', /家长负责开火、控温和移动热锅/);
+    assert.match(result.steps[1].childAction ?? '', /开火和热锅由家长负责/);
+    assert.equal(result.steps[2].requiresParentAssist, false);
+    assert.equal(result.steps[2].parentAction, '');
+    assert.match(result.steps[3].parentAction ?? '', /家长负责开火、控温和移动热锅/);
+  } finally {
+    global.fetch = originalFetch;
+    if (originalKey) process.env.SILICONFLOW_API_KEY = originalKey;
+    else delete process.env.SILICONFLOW_API_KEY;
+  }
+});
+
+test('tomato knowledge preserves model advice and adds washing and adult knife reminders', async () => {
+  const originalKey = process.env.SILICONFLOW_API_KEY;
+  const originalFetch = global.fetch;
+  process.env.SILICONFLOW_API_KEY = 'test-key';
+
+  try {
+    global.fetch = (async () => new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify({
+        name: '番茄',
+        nutritionValues: ['富含维生素 C'],
+        origin: '广泛种植',
+        growingClimate: '阳光充足',
+        seasonalAvailability: '夏季',
+        bestPairings: ['鸡蛋'],
+        kidFact: '熟番茄酸甜可口。',
+        safetyNote: '生吃可能引起不适，建议煮熟再吃。',
+      }) } }],
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } })) as typeof fetch;
+
+    const result = await generateIngredientKnowledge('番茄');
+    assert.match(result.safetyNote, /食用前把番茄洗干净/);
+    assert.match(result.safetyNote, /用刀切番茄请大人帮忙/);
+    assert.match(result.safetyNote, /建议煮熟再吃/);
+  } finally {
+    global.fetch = originalFetch;
+    if (originalKey) process.env.SILICONFLOW_API_KEY = originalKey;
+    else delete process.env.SILICONFLOW_API_KEY;
   }
 });
 

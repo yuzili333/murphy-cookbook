@@ -142,7 +142,7 @@ final class MurphyCookbookUITests: XCTestCase {
     let secondDifficulty = allElements["recipe-metadata-difficulty-ui-demo-no-video-recipe"]
     XCTAssertEqual(secondDifficulty.label, "难易程度，挑战")
 
-    app.buttons["recipe-ingredient-番茄"].tap()
+    app.buttons["recipe-ingredient-番茄"].firstMatch.tap()
     XCTAssertTrue(app.otherElements["ingredient-knowledge-sheet"].waitForExistence(timeout: 3))
     app.buttons["完成"].tap()
 

@@ -384,11 +384,25 @@ function compactStringArray(value: unknown, limit: number) {
     .slice(0, limit);
 }
 
-function parseIngredientKnowledge(content: string, fallbackName: string): IngredientKnowledge {
+function parseIngredientKnowledge(content: string, fallbackName: string, isEnglish = false): IngredientKnowledge {
   const candidate = repairJsonObjectCandidate(extractJsonObjectCandidate(content));
   const parsed = JSON.parse(candidate) as Partial<IngredientKnowledge>;
   const nutritionValues = compactStringArray(parsed.nutritionValues, 4);
   const bestPairings = compactStringArray(parsed.bestPairings, 5);
+  const modelSafetyNote = String(parsed.safetyNote ?? '食用前要清洗干净，如有明确过敏史需避免食用。').trim();
+  const isTomato = /番茄|西红柿|tomato/i.test(fallbackName);
+  const tomatoSafetyPrefix = isTomato
+    ? [
+        /洗|wash/i.test(modelSafetyNote) ? '' : isEnglish
+          ? 'Wash the tomato before eating. '
+          : '食用前把番茄洗干净。',
+        /大人|家长|adult/i.test(modelSafetyNote) && /刀|切|knife|cut/i.test(modelSafetyNote)
+          ? ''
+          : isEnglish
+            ? 'Ask an adult to cut the tomato with a knife. '
+            : '用刀切番茄请大人帮忙。',
+      ].filter(Boolean).join('')
+    : '';
 
   return {
     name: String(parsed.name ?? fallbackName).trim().slice(0, 30) || fallbackName,
@@ -400,7 +414,7 @@ function parseIngredientKnowledge(content: string, fallbackName: string): Ingred
     ).trim().slice(0, 140),
     bestPairings: bestPairings.length ? bestPairings : ['鸡蛋', '豆腐', '米饭'],
     kidFact: String(parsed.kidFact ?? '认识食材能帮助小朋友更会选择健康食物。').trim().slice(0, 140),
-    safetyNote: String(parsed.safetyNote ?? '食用前要清洗干净，如有明确过敏史需避免食用。').trim().slice(0, 140),
+    safetyNote: `${tomatoSafetyPrefix}${modelSafetyNote}`.slice(0, 140),
   };
 }
 
@@ -787,6 +801,51 @@ function inferParentActionFromStep(step: Partial<RecipeDetail['steps'][number]>,
   return '家长完成这一步里的高风险动作，并确认食材可以安全触碰或品尝。';
 }
 
+function protectChildActionsInRiskyStep(
+  step: Partial<RecipeDetail['steps'][number]>,
+  isEnglish: boolean,
+) {
+  const instruction = [step.title, step.description].map((value) => String(value ?? '').toLowerCase()).join(' ');
+  const usesKnife = isEnglish
+    ? /knife|cut|slice|chop|peel/.test(instruction)
+    : /刀|切|剁|削皮/.test(instruction);
+  const usesHeat = isEnglish
+    ? /stove|flame|hot pan|hot oil|boil|steam|fry|cook in a pan/.test(instruction)
+    : /开火|热锅|热油|中火|大火|小火|沸|蒸|煮|炒熟|翻炒|炒锅|锅中|锅里|锅内|下锅|出锅/.test(instruction);
+  const modelParentAction = String((step as { parentAction?: string }).parentAction ?? '').trim();
+  const requiredActions: string[] = [];
+
+  if (usesKnife && !(isEnglish
+    ? /adult.*(knife|cut|slice|chop|peel)/i.test(modelParentAction)
+    : /家长.*(刀|切|剁|削皮)/.test(modelParentAction))) {
+    requiredActions.push(isEnglish ? 'An adult handles all knife work.' : '家长负责刀具切配。');
+  }
+  if (usesHeat && !(isEnglish
+    ? /adult.*(stove|flame|heat|hot pan|boil|steam|fry)/i.test(modelParentAction)
+    : /家长.*(开火|热锅|控温|蒸煮|翻炒|高温)/.test(modelParentAction))) {
+    requiredActions.push(isEnglish
+      ? 'An adult handles the stove, heat, and hot cookware.'
+      : '家长负责开火、控温和移动热锅。');
+  }
+
+  const parentAction = [modelParentAction, ...requiredActions].filter(Boolean).join(' ');
+  const childAction = usesKnife
+    ? (isEnglish
+      ? 'A child can wash ingredients and hand them to the adult; the adult does the knife work.'
+      : '孩子可以清洗食材并递给家长；刀具切配由家长完成。')
+    : usesHeat
+      ? (isEnglish
+        ? 'A child can watch the food change; the adult handles the stove and hot cookware.'
+        : '孩子可以观察食材变化；开火和热锅由家长负责。')
+      : String((step as { childAction?: string }).childAction ?? step.description ?? '');
+
+  return {
+    childAction,
+    parentAction: parentAction || inferParentActionFromStep(step, isEnglish),
+    requiresParentAssist: Boolean(step.requiresParentAssist) || usesKnife || usesHeat,
+  };
+}
+
 export interface GeneratedRecommendationPayload {
   recipes: RecipeRecommendation[];
   recipeDetails: RecipeDetail[];
@@ -1127,36 +1186,36 @@ function normalizeGeneratedCookingSteps(
 
   return rawSteps
     .filter((step) => step?.title && step?.description)
-    .map((step, stepIndex) => ({
-      id: String(step.id ?? `step_1_${stepIndex + 1}`),
-      title: removeDisallowedIngredientMentions(String(step.title), disallowedIngredientNames),
-      description: removeDisallowedIngredientMentions(String(step.description), disallowedIngredientNames),
-      tip: removeDisallowedIngredientMentions(
-        String(step.tip ?? inferStepTipFromStep(step, isEnglish)),
-        disallowedIngredientNames,
-      ),
-      childAction: removeDisallowedIngredientMentions(
-        String((step as { childAction?: string }).childAction ?? step.description ?? ''),
-        disallowedIngredientNames,
-      ),
-      parentAction: removeDisallowedIngredientMentions(
-        String(
-          (step as { parentAction?: string }).parentAction ??
-            inferParentActionFromStep(step, isEnglish),
+    .map((step, stepIndex) => {
+      const protectedActions = protectChildActionsInRiskyStep(step, isEnglish);
+      return {
+        id: String(step.id ?? `step_1_${stepIndex + 1}`),
+        title: removeDisallowedIngredientMentions(String(step.title), disallowedIngredientNames),
+        description: removeDisallowedIngredientMentions(String(step.description), disallowedIngredientNames),
+        tip: removeDisallowedIngredientMentions(
+          String(step.tip ?? inferStepTipFromStep(step, isEnglish)),
+          disallowedIngredientNames,
         ),
-        disallowedIngredientNames,
-      ),
-      expectedResult: removeDisallowedIngredientMentions(String(
-        (step as { expectedResult?: string }).expectedResult ??
-          (isEnglish
-            ? 'After this step, pause and check whether the ingredient color, shape, or texture has changed.'
-            : '完成这一步后，先停下来看看食材颜色和形状有没有变化。'),
-      ), disallowedIngredientNames),
-      riskLevel: step.riskLevel
-        ? normalizeRiskLevel(String(step.riskLevel))
-        : inferRiskLevelFromStep(step, options.locale),
-      requiresParentAssist: Boolean(step.requiresParentAssist),
-    }));
+        childAction: removeDisallowedIngredientMentions(
+          protectedActions.childAction,
+          disallowedIngredientNames,
+        ),
+        parentAction: removeDisallowedIngredientMentions(
+          protectedActions.parentAction,
+          disallowedIngredientNames,
+        ),
+        expectedResult: removeDisallowedIngredientMentions(String(
+          (step as { expectedResult?: string }).expectedResult ??
+            (isEnglish
+              ? 'After this step, pause and check whether the ingredient color, shape, or texture has changed.'
+              : '完成这一步后，先停下来看看食材颜色和形状有没有变化。'),
+        ), disallowedIngredientNames),
+        riskLevel: step.riskLevel
+          ? normalizeRiskLevel(String(step.riskLevel))
+          : inferRiskLevelFromStep(step, options.locale),
+        requiresParentAssist: protectedActions.requiresParentAssist,
+      };
+    });
 }
 
 function buildRecipeDetailFromSteps(
@@ -1618,7 +1677,7 @@ export async function generateIngredientKnowledge(name: string, options: Generat
     timeoutMs: 30_000,
   });
 
-  return parseIngredientKnowledge(content, ingredientName);
+  return parseIngredientKnowledge(content, ingredientName, isEnglish);
 }
 
 export async function generateCookingFeedback(input: {

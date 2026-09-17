@@ -1,0 +1,44 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Murphy Cookbook iPad 用户交互流程",
+    "locale": "zh-CN",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    { "id": "entry", "label": "进入与管理" },
+    { "id": "main", "label": "找菜谱主路径" },
+    { "id": "explore", "label": "延伸体验" }
+  ],
+  "mainPath": ["onboarding", "chat", "input", "confirm", "recommend", "recipe", "steps"],
+  "nodes": [
+    { "id": "onboarding", "lane": "entry", "col": 0, "type": "frontend", "label": "首次引导", "sublabel": "六幕分镜 · 进入应用", "width": 148 },
+    { "id": "history", "lane": "entry", "col": 1, "type": "database", "label": "对话历史", "sublabel": "新建 · 搜索 · 切换 · 删除", "width": 148 },
+    { "id": "settings", "lane": "entry", "col": 2, "type": "frontend", "label": "设置", "sublabel": "语言 · 显示拼音", "width": 148 },
+    { "id": "chat", "lane": "main", "col": 0, "type": "frontend", "label": "对话界面", "sublabel": "iPad 分栏 · 默认聚焦对话", "width": 148 },
+    { "id": "input", "lane": "main", "col": 1, "type": "frontend", "label": "输入食材", "sublabel": "文字 · 语音 · 拍照/选图", "width": 148 },
+    { "id": "confirm", "lane": "main", "col": 2, "type": "frontend", "label": "确认食材", "sublabel": "识别结果 · 删除或补充", "width": 148 },
+    { "id": "recommend", "lane": "main", "col": 3, "type": "backend", "label": "推荐菜谱", "sublabel": "点击推荐 · 流式返回", "width": 148 },
+    { "id": "recipe", "lane": "main", "col": 4, "type": "frontend", "label": "菜谱卡片", "sublabel": "食材 · 时间 · 难度 · 年龄", "width": 148 },
+    { "id": "steps", "lane": "main", "col": 5, "type": "frontend", "label": "烹饪步骤", "sublabel": "展开卡片 · 生成详细做法", "width": 148 },
+    { "id": "knowledge", "lane": "explore", "col": 2, "type": "frontend", "label": "食材知识", "sublabel": "点食材查看知识与安全提示", "width": 148 },
+    { "id": "media", "lane": "explore", "col": 4, "type": "frontend", "label": "阅读与视频", "sublabel": "识字 · 朗读 · 已配置视频", "width": 148 }
+  ],
+  "edges": [
+    { "id": "enter-chat", "from": "onboarding", "to": "chat", "label": "进入应用", "variant": "emphasis" },
+    { "id": "chat-input", "from": "chat", "to": "input", "variant": "emphasis" },
+    { "id": "input-confirm", "from": "input", "to": "confirm", "label": "识别食材", "variant": "emphasis" },
+    { "id": "confirm-recommend", "from": "confirm", "to": "recommend", "label": "点推荐", "variant": "emphasis" },
+    { "id": "recommend-recipe", "from": "recommend", "to": "recipe", "label": "返回菜谱", "variant": "emphasis" },
+    { "id": "recipe-steps", "from": "recipe", "to": "steps", "label": "展开生成步骤", "variant": "emphasis" },
+    { "id": "chat-history", "from": "chat", "to": "history", "label": "打开侧栏", "role": "branch" },
+    { "id": "chat-settings", "from": "chat", "to": "settings", "label": "工具栏齿轮", "role": "branch" },
+    { "id": "confirm-knowledge", "from": "confirm", "to": "knowledge", "label": "点击食材", "role": "branch" },
+    { "id": "recipe-media", "from": "recipe", "to": "media", "label": "卡片操作", "role": "branch" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "主流程", "items": ["识别后必须确认食材，再请求推荐", "点开菜谱卡片才生成详细烹饪步骤"] },
+    { "dot": "amber", "title": "实现边界", "items": ["视频入口仅对已配置的菜谱显示", "当前主界面不展示收藏、儿童档案或社区分享"] }
+  ]
+}

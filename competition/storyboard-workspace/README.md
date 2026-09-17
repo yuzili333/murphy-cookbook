@@ -2,6 +2,8 @@
 
 这是为嘉祥 AI 创意大赛准备的 60 秒电影级演示视频分镜工程。工程遵循 Codex Storyboard `0.5.4` 的本地数据结构，可直接作为 `CODEX_STORYBOARD_DATA_DIR` 使用。
 
+同一 `data` 工作台另有独立的 [2:21 iPad 核心功能演示项目](data/projects/project-murphy-ipad-product-180s/README.md)：16:9、13 镜；前 138 秒来自真实横屏 iPad Simulator App，结尾 3 秒为温江嘉祥学校落版。节奏优化成片及剪映可编辑草稿已完成，原 60 秒项目及素材保持独立。
+
 ## 项目参数
 
 - 项目 ID：`project-murphy-competition-60s`
