@@ -1,0 +1,16 @@
+{
+  "device": "iPad Pro 13-inch (M5)",
+  "os": "iPadOS 26.5",
+  "orientation": "landscape",
+  "capture": "macOS Simulator window recording with Window > Show Device Bezels enabled",
+  "sourceFps": 60,
+  "masterFps": 30,
+  "masterResolution": "1920x1080",
+  "cropPolicy": "Remove only the Simulator toolbar; retain the complete hardware frame, camera region, rounded corners, side controls and device shadow.",
+  "sources": [
+    {"file": "capture/device/01-onboarding-device-final.mov", "purpose": "six-page real onboarding carousel", "continuousSuccess": true},
+    {"file": "capture/device/02-language-device.mov", "purpose": "blank chat, settings, Chinese-English-Chinese switch", "continuousSuccess": true},
+    {"file": "capture/device/03-recognition-recommend-device.mov", "purpose": "photo picker, real multimodal recognition, tomato confirmation, recipes, steps, matching cooking video", "continuousSuccess": true}
+  ],
+  "forbidden": ["iPadOS Native · SwiftUI label", "synthetic device frame", "fake AI progress", "extra recognized ingredients", "mismatched recipe video"]
+}

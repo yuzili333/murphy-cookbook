@@ -1,4 +1,8 @@
-# 小墨菲 iPad 核心功能演示｜2:21 节奏优化版
+# 小墨菲 iPad 核心功能演示｜Shotcraft Native Stage V2
+
+当前主版本为 **2:31 / 151 秒 / 15 镜**的电影级产品宣传片。第一帧即显示真实横屏 iPad Pro 13-inch (M5) Simulator 完整设备外框，所有产品画面使用真实 App 操作与同一次成功识别会话；片中没有 `iPadOS Native · SwiftUI` 技术标签。逐镜效果、旁白和验收标准见 `SHOTCRAFT-NATIVE-STAGE-V2.md`，制作工程位于 `post/native-stage-v2/`。剪映专业版中的 `小墨菲_iPad_NativeStage_v2` 已完成应用内收尾并导出；交付母版为 `post/native-stage-v2/exports/小墨菲-iPad-NativeStage-v2-剪映终版.mp4`。
+
+旧 2:21 / 141 秒成片、旧剪映工程和原始录屏均继续保留。以下内容为上一版说明，供版本追溯。
 
 本项目是方向 A 的横屏产品演示，与原 60 秒项目并列。当前成片 16:9、1920×1080、30 fps，13 镜共 **141 秒 / 4230 帧**：前 138 秒只使用真实横屏 iPad Pro 13-inch (M5) Simulator App 画面，最后 3 秒使用用户提供的温江嘉祥外国语学校官方校区 logo、`37°C教育` 理念和渐入署名 `2.1班 余一芯`。原 183 秒成片仍保留在 `exports/`，作为首版记录。
 

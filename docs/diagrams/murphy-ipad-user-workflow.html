@@ -6,8 +6,8 @@
   <meta name="generator" content="archify 2.17.0-dev.1">
   <title>Murphy Cookbook iPad 用户交互流程</title>
   <script>
-    // Resolve the theme before first paint so light-preference users don't
-    // see a dark flash. The toolbar script below re-applies with UI state.
+    // Resolve the theme before first paint. URL and saved preferences win;
+    // otherwise this document starts in its authored dark theme.
     (function () {
       try {
         var theme = null;
@@ -25,7 +25,7 @@
           try { theme = localStorage.getItem('archify-theme'); } catch (_) {}
         }
         if (theme !== 'light' && theme !== 'dark') {
-          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          theme = 'dark';
         }
         document.documentElement.setAttribute('data-theme', theme);
       } catch (_) {}
@@ -5645,7 +5645,7 @@
     })();
 
     /* ============================================================
-       Theme toggle — persists to localStorage, respects system pref
+       Theme toggle — persists to localStorage; defaults to authored dark
        ============================================================ */
 
     Archify.theme = (function () {
@@ -5676,7 +5676,7 @@
         if (fromUrl) return fromUrl;
         var saved = readStored();
         if (saved === 'light' || saved === 'dark') return saved;
-        return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        return 'dark';
       }
 
       function apply(theme) {
@@ -5693,18 +5693,6 @@
 
       apply(resolveInitial());
       btn.addEventListener('click', toggle);
-
-      // Follow live OS theme changes while the user has no explicit preference.
-      try {
-        var media = window.matchMedia('(prefers-color-scheme: light)');
-        var onChange = function (e) {
-          var saved = readStored();
-          if (urlOverride() || saved === 'light' || saved === 'dark') return;
-          apply(e.matches ? 'light' : 'dark');
-        };
-        if (media.addEventListener) media.addEventListener('change', onChange);
-        else if (media.addListener) media.addListener(onChange);
-      } catch (_) {}
 
       return { toggle: toggle };
     })();

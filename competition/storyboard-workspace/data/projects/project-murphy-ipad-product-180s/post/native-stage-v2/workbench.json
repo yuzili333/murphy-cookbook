@@ -1,0 +1,31 @@
+{
+  "name": "小墨菲 iPad · Shotcraft Native Stage V2",
+  "revision": "native-stage-v2-2026-09-29",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "totalFrames": 4530,
+  "tracks": {
+    "shots": [
+      {"id":"hero","from":0,"duration":150,"effect":"orbit-ring-title-open"},
+      {"id":"carousel","from":150,"duration":300,"effect":"beat-cut-accelerando","source":"video/onboarding.mp4"},
+      {"id":"language","from":450,"duration":300,"effect":"segmented-thumb-hero","source":"video/language.mp4"},
+      {"id":"photo","from":750,"duration":300,"effect":"cursor-flyover-touch","source":"video/photo.mp4"},
+      {"id":"recognition","from":1050,"duration":150,"effect":"slow-push-in","source":"video/recognition.mp4"},
+      {"id":"confirm","from":1200,"duration":180,"effect":"pop-burst-confirm","source":"video/confirm.mp4"},
+      {"id":"knowledge","from":1380,"duration":300,"effect":"draw-svg-trace","source":"video/knowledge.mp4"},
+      {"id":"recommend","from":1680,"duration":360,"effect":"line-carry-transition","source":"video/recommend.mp4"},
+      {"id":"nutrition","from":2040,"duration":570,"effect":"spotlight-hero-card","source":"video/nutrition.mp4"},
+      {"id":"steps","from":2610,"duration":720,"effect":"brake-reticle-lock","source":"video/steps.mp4"},
+      {"id":"nutritionRevisit","from":3330,"duration":300,"effect":"freeze-annotate","source":"video/nutrition-revisit.mp4"},
+      {"id":"cookingVideo","from":3630,"duration":540,"effect":"slow-push-in","source":"video/cooking-video.mp4"},
+      {"id":"return","from":4170,"duration":120,"effect":"pull-back-isolation","source":"video/return.mp4"},
+      {"id":"outro","from":4290,"duration":150,"effect":"outro-group-photo-launch"},
+      {"id":"school","from":4440,"duration":90,"effect":"blur-slide"}
+    ],
+    "captions": "12 locked child narration captions; see remotion/src/timeline.ts",
+    "audio": {"narration": 12, "bgm": "audio/bgm.mp3", "sfx": 7}
+  },
+  "sourceManifest": "remotion/src/workbench.ts",
+  "parityFrames": [60,600,1125,2325,3900,4490]
+}

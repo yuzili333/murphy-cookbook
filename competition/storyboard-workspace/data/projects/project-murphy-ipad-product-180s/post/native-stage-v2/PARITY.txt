@@ -1,0 +1,11 @@
+Shotcraft Workbench parity
+Command: npm run parity -- --frames 60,600,1125,2325,3480,3900,4490
+Exit code: 0
+
+f60:   0/2073600 differing pixels, max channel delta 0
+f600:  0/2073600 differing pixels, max channel delta 0
+f1125: 0/2073600 differing pixels, max channel delta 0
+f2325: 0/2073600 differing pixels, max channel delta 0
+f3480: 0/2073600 differing pixels, max channel delta 0
+f3900: 0/2073600 differing pixels, max channel delta 0
+f4490: 0/2073600 differing pixels, max channel delta 0

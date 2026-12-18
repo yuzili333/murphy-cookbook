@@ -58,6 +58,7 @@ product-demo-report.pdf
 /competition/storyboard-workspace/**/qa/
 /competition/storyboard-workspace/**/generation/
 /competition/storyboard-workspace/**/media/
+/competition/storyboard-workspace/data/projects/*/post/jianying-staging/
 /competition/storyboard-workspace/**/*.png
 /competition/storyboard-workspace/**/*.jpg
 /competition/storyboard-workspace/**/*.jpeg
