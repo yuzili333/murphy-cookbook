@@ -45,6 +45,7 @@ for (const asset of ['wordmark.png', 'mascot.png', 'badge.png', 'plate.svg']) {
 for (const [name, status] of [
   ['chat/stream', 400],
   ['chat/transcribe', 400],
+  ['chat/speech', 400],
 ]) {
   await probe('api/v1/' + name, status, {
     method: 'POST',

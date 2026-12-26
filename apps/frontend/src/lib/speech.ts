@@ -1,3 +1,4 @@
+import { requestSpeech } from './api';
 import type { RecipeRecommendation } from '../types';
 
 const toneMarks: Record<string, string[]> = {
@@ -54,24 +55,48 @@ export function formatPinyin(pinyin: string) {
     .join(' ');
 }
 
-export function speak(text: string, lang: string) {
-  if (!('speechSynthesis' in window)) {
-    return;
-  }
+let playback: AbortController | undefined;
 
+export function speak(text: string, lang: string) {
   stopSpeaking();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = lang;
-  utterance.rate = 0.85;
-  window.speechSynthesis.speak(utterance);
+  if (!text.trim()) return;
+  const controller = new AbortController();
+  playback = controller;
+  const { signal } = controller;
+  const timeout = window.setTimeout(() => controller.abort('timeout'), 12000);
+  const fallback = () => {
+    if (playback !== controller) return;
+    stopSpeaking();
+    if (!('speechSynthesis' in window)) return;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = lang;
+    utterance.rate = 0.85;
+    window.speechSynthesis.speak(utterance);
+  };
+
+  void requestSpeech(text, lang.startsWith('zh') ? 'zh' : 'en', signal)
+    .finally(() => window.clearTimeout(timeout))
+    .then(async (blob) => {
+      if (signal.aborted) return;
+      const audio = new Audio();
+      const url = URL.createObjectURL(blob);
+      signal.addEventListener('abort', () => {
+        audio.onerror = audio.onended = null;
+        audio.pause();
+        URL.revokeObjectURL(url);
+      }, { once: true });
+      audio.onended = stopSpeaking;
+      audio.onerror = fallback;
+      audio.src = url;
+      await audio.play();
+    })
+    .catch(fallback);
 }
 
 export function stopSpeaking() {
-  if (!('speechSynthesis' in window)) {
-    return;
-  }
-
-  window.speechSynthesis.cancel();
+  playback?.abort();
+  playback = undefined;
+  window.speechSynthesis?.cancel();
 }
 
 export function buildCharacterSpeech(character: RecipeRecommendation['nameLearning']['characters'][number]) {

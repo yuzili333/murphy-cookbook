@@ -28,6 +28,7 @@ import {
   understandIngredientsFromImage,
   understandIngredientsFromText,
 } from './mastra/kitchen.js';
+import { registerSpeech } from './speech.js';
 import { registerAudio } from './mastra/audio.js';
 import { chatInput, converse } from './mastra/chat.js';
 import { ModelTimeout } from './mastra/runtime.js';
@@ -1017,6 +1018,7 @@ export function createApp(): Express {
   });
 
   registerAudio(app);
+  registerSpeech(app);
   app.post('/api/v1/chat/stream', async (req, res) => {
     const input = chatInput.safeParse(req.body);
     if (!input.success) {

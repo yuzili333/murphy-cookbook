@@ -37,6 +37,21 @@ function setDevice(headers: Headers) {
   }
 }
 
+export async function requestSpeech(text: string, locale: 'zh' | 'en', signal: AbortSignal) {
+  const headers = new Headers({ 'Content-Type': 'application/json' });
+  setDevice(headers);
+  const response = await fetch(`${API_BASE}/chat/speech`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ text, locale }),
+    signal,
+  });
+  if (!response.ok || response.headers.get('Content-Type')?.split(';')[0] !== 'audio/mpeg') {
+    throw new Error('Speech unavailable');
+  }
+  return response.blob();
+}
+
 export interface GenerationLocaleOptions {
   locale?: 'zh' | 'en';
   pinyinMode?: boolean;

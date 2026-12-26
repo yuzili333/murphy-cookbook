@@ -149,6 +149,18 @@ public actor APIClient {
     return APIClient(baseURL: url)
   }
 
+  public func speech(text: String, locale: AppLocale) async throws -> Data {
+    var request = request(path: "chat/speech", timeout: 12)
+    request.httpMethod = "POST"
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    request.httpBody = try encoder.encode(["text": text, "locale": locale.rawValue])
+    let (data, response) = try await session.data(for: request)
+    guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+      http.mimeType == "audio/mpeg", !data.isEmpty
+    else { throw URLError(.badServerResponse) }
+    return data
+  }
+
   public func parseIngredients(text: String, locale: AppLocale = .zh, voice: Bool = false)
     async throws -> [Ingredient]
   {

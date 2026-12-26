@@ -204,19 +204,29 @@ test('deployed catalog, meal filters and read-aloud controls', async ({ page }) 
   await page.getByRole('checkbox').check();
   await click(page, 'Done');
   await page.evaluate(() => {
-    const speak = window.speechSynthesis.speak.bind(window.speechSynthesis);
-    window.speechSynthesis.speak = (utterance) => {
-      document.body.dataset.spoken = utterance.text;
-      speak(utterance);
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = async function () {
+      await play.call(this);
+      if (this instanceof HTMLAudioElement && this.src.startsWith('blob:')) {
+        document.body.dataset.narration = String(Number(document.body.dataset.narration ?? 0) + 1);
+        this.addEventListener('pause', () => {
+          document.body.dataset.stopped = document.body.dataset.narration;
+        }, { once: true });
+      }
     };
   });
   await page.locator('.shelf .card').filter({ hasText: 'Creamy Tomato Chicken Pasta' }).last().click();
-  await click(page, 'Start cooking');
-  await expect(page.locator('body')).toHaveAttribute('data-spoken', /Grown-up · Halve the tomatoes/);
+  const auto = await request(page, 'chat/speech', () => click(page, 'Start cooking'));
+  expect(auto.request().postDataJSON().text).toMatch(/Grown-up · Halve the tomatoes/);
+  expect(auto.headers()['content-type']).toContain('audio/mpeg');
+  await expect(page.locator('body')).toHaveAttribute('data-narration', '1');
   await expect(page.getByText('A grown-up is here')).toHaveCount(0);
-  await click(page, 'Read step aloud');
-  await expect(page.locator('body')).toHaveAttribute('data-spoken', /Get ready/);
+  const manual = await request(page, 'chat/speech', () => click(page, 'Read step aloud'));
+  expect(manual.request().postDataJSON().text).toMatch(/Get ready/);
+  expect((await manual.body()).length).toBeGreaterThan(100);
+  await expect(page.locator('body')).toHaveAttribute('data-narration', '2');
   await click(page, 'Pause');
+  await expect(page.locator('body')).toHaveAttribute('data-stopped', '2');
   await page.getByRole('link', { name: 'Chat', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Ask Murphy' })).toBeVisible();
 });

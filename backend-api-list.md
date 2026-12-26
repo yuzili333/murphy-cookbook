@@ -10,6 +10,7 @@
 - Chat、做法和烹饪追问流中的 `status` 可在正文前后多次到达，包含 `code`、本地化的 `message` 和自本次处理开始的 `elapsedMs`。例如 `catalog` 表示已载入目录，`composing` 表示已收到模型首段输出，`retry` 表示新一次尝试已开始，`matched` 和 `step` 只在校验相应内容后发送。客户端以 `finish` 结束等待，出现 `error` 后的 `finish` 只表示关闭流。旧版仅带 `message` 的状态仍可识别。
 - SSE 每 8 秒发送注释 `: keep-alive`。客户端忽略注释，不把状态放入聊天正文、朗读内容或下一轮模型上下文。进度只记录业务事件，不包含原始模型片段。图片识别和语音转写仍为单次响应。
 - 客户端传入 `supportsServingCards: true` 且上下文只有一道菜时，调整份数可返回 `serving-change` 卡片，`props.data.servings` 是 1 到 12 的整数。客户端保留原菜谱和原用量，按目标份数换算。未声明支持的客户端沿用菜谱卡片。Chat 的 SSE 错误码 `MODEL_TIMEOUT` 表示模型超时，`GENERATION_FAILED` 表示生成或校验失败。
+- `POST /api/v1/chat/speech` 接收 `{"text":"洗净浆果。","locale":"zh"}`，支持 `zh` 和 `en`，文本去空白后 1 至 1000 个 UTF-16 码元。仅将待朗读文本随固定童声指令发送到 SiliconFlow CosyVoice2，返回不缓存的 `audio/mpeg`。客户端在离线或合成失败时改用设备语音，用户停止或切换步骤时取消当前朗读。
 - `POST /api/v1/chat/transcribe` 接收 multipart 的 `audio`（单声道 16 kHz 16 位 PCM WAV，最长 60 秒）、可选 `locale` 和 `durationMs`，返回 `{"data":{"text":"…"}}`。客户端允许回放、重录和编辑文字。
 - 一次最多选五张照片。客户端去除元数据，每张单独调用 `POST /api/v1/ingredients/recognize-image`。无置信度或低于 0.7 时确认后再用，空结果允许重试。对话请求只发送合并食材和转写文字。点击菜谱才请求 `POST /api/v1/recipes/detail/stream`。
 

@@ -520,3 +520,45 @@ test('a completed reply folds its public timeline and keeps it on reload', async
   await expect(page.locator('.reply-activity li').last()).toContainText('Found a match');
   await expect(page.getByText('Ready to cook.')).toBeVisible();
 });
+
+test('step narration plays cloud audio, stops on navigation and falls back only on failure', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'Audio', {
+      value: class {
+        src = '';
+        async play() {
+          document.body.dataset.played = this.src;
+        }
+        pause() {
+          document.body.dataset.paused = this.src;
+        }
+      },
+    });
+    window.speechSynthesis.speak = (utterance) => {
+      document.body.dataset.spoken = utterance.text;
+    };
+  });
+  const requests: { text: string; locale: string }[] = [];
+  await page.route('**/api/v1/chat/speech', async (route) => {
+    requests.push(route.request().postDataJSON());
+    if (requests.length === 1) {
+      await route.fulfill({ contentType: 'audio/mpeg', body: 'ID3' });
+    } else {
+      await route.fulfill({ status: 503 });
+    }
+  });
+  await page.goto('./');
+  await button(page, 'View recipe').click();
+  await button(page, 'Start cooking').click();
+  await button(page, 'Read step aloud').click();
+  const body = page.locator('body');
+  await expect(body).toHaveAttribute('data-played', /^blob:/);
+  expect(requests[0].locale).toBe('en');
+  expect(requests[0].text).toMatch(/Get ready/);
+  await button(page, 'Next step').click();
+  await expect(body).toHaveAttribute('data-paused', /^blob:/);
+  await expect(body).not.toHaveAttribute('data-spoken', /.+/);
+  await button(page, 'Read step aloud').click();
+  await expect(body).toHaveAttribute('data-spoken', /.+/);
+  expect(await body.getAttribute('data-spoken')).toBe(requests[1].text);
+});

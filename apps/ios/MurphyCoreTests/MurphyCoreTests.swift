@@ -77,6 +77,24 @@ final class MurphyCoreTests: XCTestCase {
       session: URLSession(configuration: configuration))
   }
 
+  func testSpeechSendsLocaleAndReadsMP3() async throws {
+    let client = makeClient()
+    for locale in [AppLocale.zh, .en] {
+      let text = locale == .zh ? "洗净并擦干浆果。" : "Wash and dry the berries."
+      StubURLProtocol.handler = { request in
+        XCTAssertEqual(request.url?.path, "/api/v1/chat/speech")
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertNotNil(request.value(forHTTPHeaderField: "X-Murphy-Device"))
+        let body = try JSONDecoder().decode([String: String].self, from: XCTUnwrap(bodyData(from: request)))
+        XCTAssertEqual(body, ["text": text, "locale": locale.rawValue])
+        return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil,
+          headerFields: ["Content-Type": "audio/mpeg"])!, Data([1, 2, 3]))
+      }
+      let audio = try await client.speech(text: text, locale: locale)
+      XCTAssertEqual(audio, Data([1, 2, 3]))
+    }
+  }
+
   func testSSEParserHandlesSplitPackets() throws {
     var parser = SSEParser()
     let first = try parser.append(Data("data: {\"type\":\"text-delta\",\"id\":\"1\",\"del".utf8))

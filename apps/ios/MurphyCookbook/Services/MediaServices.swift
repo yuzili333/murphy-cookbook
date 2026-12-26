@@ -1,4 +1,5 @@
 @preconcurrency import AVFoundation
+import MurphyCore
 import Observation
 @preconcurrency import Speech
 import SwiftUI
@@ -91,12 +92,37 @@ final class SpeechRecognizerService {
 @MainActor
 final class SpeechPlaybackService {
   private let synthesizer = AVSpeechSynthesizer()
+  private let api = APIClient.configured()
+  private var pending: Task<Void, Never>?
+  private var player: AVAudioPlayer?
+
+  func stop() {
+    pending?.cancel()
+    pending = nil
+    player?.stop()
+    player = nil
+    synthesizer.stopSpeaking(at: .immediate)
+  }
 
   func speak(_ text: String, locale: String) {
-    if synthesizer.isSpeaking {
-      synthesizer.stopSpeaking(at: .immediate)
+    if pending != nil || player?.isPlaying == true || synthesizer.isSpeaking {
+      stop()
       return
     }
+    guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+    pending = Task { [weak self, api] in
+      let data = try? await api.speech(text: text, locale: locale.hasPrefix("zh") ? .zh : .en)
+      guard !Task.isCancelled, let self else { return }
+      self.pending = nil
+      if let data, let audio = try? AVAudioPlayer(data: data), audio.play() {
+        self.player = audio
+      } else {
+        self.speakLocally(text, locale: locale)
+      }
+    }
+  }
+
+  private func speakLocally(_ text: String, locale: String) {
     let utterance = AVSpeechUtterance(string: text)
     utterance.voice = AVSpeechSynthesisVoice(language: locale)
     utterance.rate = 0.46
