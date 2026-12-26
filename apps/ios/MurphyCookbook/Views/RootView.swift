@@ -8,6 +8,18 @@ struct RootGateView: View {
     "-ui-testing-show-onboarding")
 
   var body: some View {
+    if UIDevice.current.userInterfaceIdiom == .phone {
+      if model.isBootstrapped {
+        PhoneRoot(model: model)
+      } else {
+        ProgressView("Preparing the kitchen…")
+      }
+    } else {
+      tablet
+    }
+  }
+
+  private var tablet: some View {
     Group {
       if completedOnboarding && !isShowingTestOnboarding {
         if model.isBootstrapped {

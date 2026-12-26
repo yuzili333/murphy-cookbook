@@ -1,0 +1,13 @@
+**
+!package.json
+!pnpm-workspace.yaml
+!pnpm-lock.yaml
+!apps/
+!apps/server/
+!apps/server/package.json
+!apps/server/tsconfig.json
+!apps/server/*.ts
+!apps/server/mastra/
+!apps/server/mastra/*.ts
+
+!apps/server/mastra/catalog.json

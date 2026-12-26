@@ -1,0 +1,26 @@
+:8080 {
+  @murphy path /murphy/api/v1/* /murphy/health
+  handle @murphy {
+    uri strip_prefix /murphy
+    reverse_proxy api:3001 {
+      header_up X-Forwarded-For {http.request.header.X-Real-IP}
+      flush_interval -1
+    }
+  }
+  redir /murphy/index.html /murphy/ 308
+  @web path /murphy/ /murphy/sw.js /murphy/assets/* /murphy/brand/*
+  handle @web {
+    header /murphy/assets/* Cache-Control "public, max-age=31536000, immutable"
+    header /murphy/ Cache-Control "no-cache"
+    header /murphy/sw.js Cache-Control "no-cache"
+    header /murphy/brand/* Cache-Control "no-cache"
+    header X-Content-Type-Options nosniff
+    uri strip_prefix /murphy
+    root * /srv/web
+    encode gzip
+    file_server
+  }
+  handle {
+    respond "Gone" 410
+  }
+}

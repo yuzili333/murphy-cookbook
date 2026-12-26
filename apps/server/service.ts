@@ -2,8 +2,6 @@ import {
   childProfiles,
   createIngredient,
   normalizeIngredientName,
-  recipeCatalog,
-  summarizeRecipe,
   type RecipeRecommendation,
   type RecipeDetailRecipeInput,
   type ChildProfile,
@@ -12,29 +10,18 @@ import {
 } from './data.js';
 import {
   generateRecipeDetail,
-  generateRecipeDetails,
   generateRecipePlan,
-  isSiliconFlowConfigured,
-  shouldRequireRealModel,
   type GeneratedRecommendationPayload,
-} from './siliconflow.js';
+} from './mastra/kitchen.js';
+import type { GenerationOptions } from './mastra/runtime.js';
 
 export interface RecommendationError {
   code: string;
   message: string;
 }
 
-export type RecommendationResult =
-  | { data: GeneratedRecommendationPayload }
-  | { error: RecommendationError };
+export type RecommendationResult = { data: GeneratedRecommendationPayload } | { error: RecommendationError };
 
-interface GenerationLocaleOptions {
-  locale?: 'zh' | 'en';
-  pinyinMode?: boolean;
-}
-
-const recipeRecommendationModelTimeoutMs = Number(process.env.RECIPE_RECOMMENDATION_MODEL_TIMEOUT_MS ?? 30000);
-const recipeDetailModelTimeoutMs = Number(process.env.RECIPE_DETAIL_MODEL_TIMEOUT_MS ?? 30000);
 const defaultRecommendationProfile: ChildProfile = {
   id: 'chat_context_profile',
   nickname: '小学阶段学生',
@@ -114,85 +101,6 @@ function expandPinyinIngredientCandidates(value: string) {
   return [...new Set(results)];
 }
 
-function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string) {
-  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-    return promise;
-  }
-
-  return new Promise<T>((resolve, reject) => {
-    const timeoutId = setTimeout(() => reject(new Error(message)), timeoutMs);
-    promise
-      .then(resolve)
-      .catch(reject)
-      .finally(() => clearTimeout(timeoutId));
-  });
-}
-
-function isRecipeDetailPayload(recipe: RecipeRecommendation | RecipeDetailRecipeInput | RecipeDetail): recipe is RecipeDetail {
-  const candidate = recipe as Partial<RecipeDetail>;
-  return (
-    Array.isArray(candidate.ingredients) &&
-    candidate.ingredients.length > 0 &&
-    Array.isArray(candidate.steps) &&
-    candidate.steps.length > 0
-  );
-}
-
-function shouldGenerateRecipeDetailWithModel(recipe: RecipeRecommendation | RecipeDetailRecipeInput | RecipeDetail) {
-  return hasSameRecipeIdentity(recipe.name, '凉拌手撕鸡');
-}
-
-function hasSameRecipeIdentity(actualName: string, targetName: string) {
-  return normalizeIngredientName(actualName).replace(/\s+/g, '').toLowerCase() ===
-    normalizeIngredientName(targetName).replace(/\s+/g, '').toLowerCase();
-}
-
-function isTimeoutError(error: unknown) {
-  if (!(error instanceof Error)) {
-    return false;
-  }
-
-  return error.message === '接口数据响应超时' || error.name === 'AbortError' || /timeout|aborted/i.test(error.message);
-}
-
-function localizeServiceErrorMessage(message: string, locale: GenerationLocaleOptions['locale'] = 'zh') {
-  if (locale !== 'en') {
-    return message;
-  }
-
-  if (message === '接口数据响应超时' || message === '接口超时，稍后重试。') {
-    return 'Request timed out. Please try again later.';
-  }
-  if (message.includes('菜谱推荐模型返回内容无法解析')) {
-    return 'The recipe recommendation response could not be parsed. Please try again.';
-  }
-  if (message.includes('菜谱步骤模型返回内容无法解析')) {
-    return 'The cooking steps response could not be parsed. Please try again.';
-  }
-  if (message.includes('未返回') || message.includes('无效')) {
-    return 'The response did not include valid data. Please try again.';
-  }
-  if (/[\u4e00-\u9fa5]/.test(message)) {
-    return 'Request failed. Please try again later.';
-  }
-
-  return message;
-}
-
-function findLocalRecipeDetailFallback(
-  recipe: RecipeDetailRecipeInput | RecipeDetail,
-  ingredients: IngredientItem[],
-) {
-  const normalizedInputs = new Set(
-    ingredients.map((item) => normalizeIngredientName(item.normalizedName ?? item.name)),
-  );
-
-  return recipeCatalog.find((item) =>
-    hasSameRecipeIdentity(item.name, recipe.name) &&
-    item.ingredients.every((ingredient) => normalizedInputs.has(normalizeIngredientName(ingredient.name))),
-  );
-}
-
 export function parseTextToIngredients(text: string) {
   const parts = text
     .split(/[，,、\s]+/)
@@ -233,25 +141,31 @@ export function resolveProfile(profileId: string, profileInput?: Partial<ChildPr
   const normalizedProfileId = profileId.trim();
   const matchedProfile = childProfiles.find((item) => item.id === normalizedProfileId);
 
-  if (matchedProfile) {
+  if (matchedProfile && !profileInput) {
     return matchedProfile;
   }
 
-  const resolvedProfileId = String(profileInput?.id ?? normalizedProfileId).trim() || defaultRecommendationProfile.id;
+  const resolvedProfileId =
+    String(profileInput?.id ?? normalizedProfileId).trim() || defaultRecommendationProfile.id;
 
   return {
     id: resolvedProfileId || defaultRecommendationProfile.id,
     nickname: profileInput?.nickname ? String(profileInput.nickname) : defaultRecommendationProfile.nickname,
-    age: Number.isFinite(Number(profileInput?.age)) && Number(profileInput?.age) > 0
-      ? Number(profileInput?.age)
-      : defaultRecommendationProfile.age,
-    tastePreferences: Array.isArray(profileInput?.tastePreferences) && profileInput.tastePreferences.length > 0
-      ? profileInput.tastePreferences
-      : defaultRecommendationProfile.tastePreferences,
-    allergens: Array.isArray(profileInput?.allergens) ? profileInput.allergens : defaultRecommendationProfile.allergens,
-    dietaryHabits: Array.isArray(profileInput?.dietaryHabits) && profileInput.dietaryHabits.length > 0
-      ? profileInput.dietaryHabits
-      : defaultRecommendationProfile.dietaryHabits,
+    age:
+      Number.isFinite(Number(profileInput?.age)) && Number(profileInput?.age) > 0
+        ? Number(profileInput?.age)
+        : defaultRecommendationProfile.age,
+    tastePreferences:
+      Array.isArray(profileInput?.tastePreferences) && profileInput.tastePreferences.length > 0
+        ? profileInput.tastePreferences
+        : defaultRecommendationProfile.tastePreferences,
+    allergens: Array.isArray(profileInput?.allergens)
+      ? profileInput.allergens
+      : defaultRecommendationProfile.allergens,
+    dietaryHabits:
+      Array.isArray(profileInput?.dietaryHabits) && profileInput.dietaryHabits.length > 0
+        ? profileInput.dietaryHabits
+        : defaultRecommendationProfile.dietaryHabits,
   } satisfies ChildProfile;
 }
 
@@ -276,100 +190,14 @@ function validateRecommendationInput(
   return { profile };
 }
 
-function validateDetailInput(
-  profileId: string,
-  profileInput?: Partial<ChildProfile> | null,
-): { profile: ChildProfile } | { error: RecommendationError } {
-  const profile = resolveProfile(profileId, profileInput);
-  if (!profile) {
-    return {
-      error: { code: 'PROFILE_NOT_FOUND', message: '无法生成默认儿童推荐档案。' },
-    };
-  }
-
-  return { profile };
-}
-
-function buildDetailIngredients(input: {
-  ingredients: IngredientItem[];
-  recipe: RecipeDetailRecipeInput | RecipeDetail;
-}) {
-  const extraIngredients = (input.recipe.extraIngredients ?? [])
-    .flatMap((item) => String(item).split(/[，,、\s]+/))
-    .map((item) => item.replace(/\d+(\.\d+)?\s*(个|份|根|把|克|g|ml|毫升|平勺|勺)?/gi, '').trim())
-    .filter(Boolean)
-    .map((name) => createIngredient(name, 'manual'));
-  const mergedIngredients = [...input.ingredients];
-
-  for (const extraIngredient of extraIngredients) {
-    const normalizedName = normalizeIngredientName(extraIngredient.name);
-    const exists = mergedIngredients.some((ingredient) =>
-      normalizeIngredientName(ingredient.normalizedName ?? ingredient.name) === normalizedName,
-    );
-    if (!exists) {
-      mergedIngredients.push(extraIngredient);
-    }
-  }
-
-  if (mergedIngredients.length > 0) {
-    return mergedIngredients.slice(0, 10);
-  }
-
-  const fallbackNames = [input.recipe.name]
-    .flatMap((item) => String(item).split(/[，,、\s]+/))
-    .map((item) => item.replace(/\d+(\.\d+)?\s*(个|份|根|把|克|g|ml|毫升|平勺|勺)?/gi, '').trim())
-    .filter(Boolean)
-    .slice(0, 8);
-
-  return fallbackNames.length > 0
-    ? fallbackNames.map((name) => createIngredient(name, 'manual'))
-    : [createIngredient(input.recipe.name, 'manual')];
-}
-
-export function getMockRecipeRecommendations(profile: ChildProfile, ingredients: IngredientItem[]): RecommendationResult {
-
-  const normalizedInputs = new Set(
-    ingredients.map((item) => normalizeIngredientName(item.normalizedName ?? item.name)),
-  );
-
-  const recipes = recipeCatalog
-    .map((recipe) => {
-      const matchedCount = recipe.ingredients.filter((ingredient) =>
-        normalizedInputs.has(normalizeIngredientName(ingredient.name)),
-      ).length;
-      const canCookWithCurrentIngredients = matchedCount >= Math.max(1, recipe.ingredients.length - 1);
-
-      return {
-        recipe,
-        matchedCount,
-        canCookWithCurrentIngredients,
-      };
-    })
-    .filter((entry) => entry.matchedCount > 0)
-    .filter((entry) => entry.canCookWithCurrentIngredients)
-    .sort((left, right) => right.matchedCount - left.matchedCount)
-    .slice(0, 3)
-    .map((entry) => ({
-      ...summarizeRecipe(entry.recipe),
-      canCookWithCurrentIngredients: entry.canCookWithCurrentIngredients,
-      extraIngredients: [],
-    }));
-
-  if (recipes.length === 0) {
-    return {
-      error: { code: 'NO_RECIPE_MATCHED', message: '没有找到合适菜谱，请补充一些常见主食或蔬菜。' },
-    };
-  }
-
+function failed(options?: GenerationOptions) {
   return {
-    data: {
-      recipes,
-      recipeDetails: recipes
-        .map((recipe) => recipeCatalog.find((item) => item.id === recipe.id))
-        .filter((item) => !item || !shouldGenerateRecipeDetailWithModel(item))
-        .filter((item): item is NonNullable<typeof item> => Boolean(item)),
-      filteredAllergens: profile.allergens,
-      sortBy: 'balanced',
+    error: {
+      code: 'GENERATION_FAILED',
+      message:
+        options?.locale === 'en'
+          ? 'Could not verify the result. Check ingredients and try again.'
+          : '未能验证生成结果，请检查食材后重试。',
     },
   };
 }
@@ -379,190 +207,50 @@ export async function recommendRecipes(
   ingredients: IngredientItem[],
   profileInput?: Partial<ChildProfile> | null,
   userPrompt = '',
-  generationOptions: GenerationLocaleOptions = {},
+  generationOptions: GenerationOptions = {},
 ): Promise<RecommendationResult> {
   const validation = validateRecommendationInput(profileId, ingredients, profileInput);
-
-  if ('error' in validation) {
-    return { error: validation.error };
-  }
-
-  const { profile } = validation;
-  const localRecommendationResult = getMockRecipeRecommendations(profile, ingredients);
-
-  if (!isSiliconFlowConfigured()) {
-    if (shouldRequireRealModel()) {
-      return {
-        error: {
-          code: 'MODEL_PROVIDER_NOT_CONFIGURED',
-          message: '服务端未配置 SiliconFlow API Key，无法生成生产环境菜谱推荐。',
-        },
-      };
-    }
-
-    return localRecommendationResult;
-  }
-
+  if ('error' in validation) return validation;
   try {
-    return {
-      data: await withTimeout(
-        generateRecipePlan(profile, ingredients, userPrompt, generationOptions),
-        recipeRecommendationModelTimeoutMs,
-        '接口数据响应超时',
-      ),
-    };
-  } catch (error) {
-    if (isTimeoutError(error) && 'data' in localRecommendationResult) {
-      return localRecommendationResult;
-    }
-
-    if (!shouldRequireRealModel() && 'data' in localRecommendationResult) {
-      return localRecommendationResult;
-    }
-
-    return {
-      error: {
-        code: 'RECIPE_RECOMMENDATION_FAILED',
-        message: isTimeoutError(error)
-          ? localizeServiceErrorMessage('接口超时，稍后重试。', generationOptions.locale)
-          : error instanceof Error
-            ? localizeServiceErrorMessage(error.message, generationOptions.locale)
-            : generationOptions.locale === 'en'
-              ? 'Recipe generation failed.'
-              : '菜谱推荐生成失败。',
-      },
-    };
+    return { data: await generateRecipePlan(validation.profile, ingredients, userPrompt, generationOptions) };
+  } catch {
+    return failed(generationOptions);
   }
 }
 
-export async function getRecipeDetailForRecommendation(input: {
+interface DetailInput {
   profileId: string;
   ingredients: IngredientItem[];
-  recipe: RecipeDetailRecipeInput | RecipeDetail;
   profileInput?: Partial<ChildProfile> | null;
-  generationOptions?: GenerationLocaleOptions;
-}): Promise<{ data: RecipeDetail } | { error: RecommendationError }> {
-  const validation = validateDetailInput(input.profileId, input.profileInput);
-
-  if ('error' in validation) {
-    return { error: validation.error };
-  }
-
-  if (isRecipeDetailPayload(input.recipe) && !shouldGenerateRecipeDetailWithModel(input.recipe)) {
-    return { data: input.recipe };
-  }
-
-  const catalogRecipe = recipeCatalog.find((item) =>
-    item.id === input.recipe.id && hasSameRecipeIdentity(item.name, input.recipe.name),
-  );
-  if (catalogRecipe && !shouldGenerateRecipeDetailWithModel(catalogRecipe)) {
-    return { data: catalogRecipe };
-  }
-
-  const { profile } = validation;
-  const detailIngredients = buildDetailIngredients({
-    ingredients: input.ingredients,
-    recipe: input.recipe,
-  });
-  if (!isSiliconFlowConfigured()) {
-    return {
-      error: {
-        code: 'MODEL_PROVIDER_NOT_CONFIGURED',
-        message: '服务端未配置 SiliconFlow API Key，无法生成菜谱详情。',
-      },
-    };
-  }
-
+  generationOptions?: GenerationOptions;
+}
+export async function getRecipeDetailForRecommendation(
+  input: DetailInput & { recipe: RecipeDetailRecipeInput | RecipeDetail },
+) {
   try {
+    const profile = resolveProfile(input.profileId, input.profileInput);
     return {
-      data: await withTimeout(
-        generateRecipeDetail(profile, detailIngredients, input.recipe, input.generationOptions),
-        recipeDetailModelTimeoutMs,
-        '接口数据响应超时',
-      ),
+      data: await generateRecipeDetail(profile, input.ingredients, input.recipe, input.generationOptions),
     };
-  } catch (error) {
-    const localDetail = isTimeoutError(error) && !shouldGenerateRecipeDetailWithModel(input.recipe)
-      ? findLocalRecipeDetailFallback(input.recipe, detailIngredients)
-      : undefined;
-    if (localDetail) {
-      return { data: localDetail };
-    }
-
-    return {
-      error: {
-        code: 'RECIPE_DETAIL_UNAVAILABLE',
-        message: isTimeoutError(error)
-          ? localizeServiceErrorMessage('接口超时，稍后重试。', input.generationOptions?.locale)
-          : error instanceof Error
-            ? localizeServiceErrorMessage(error.message, input.generationOptions?.locale)
-            : input.generationOptions?.locale === 'en'
-              ? 'Cooking steps generation failed.'
-              : '菜谱详情生成失败。',
-      },
-    };
+  } catch {
+    return failed(input.generationOptions);
   }
 }
 
-export async function getRecipeDetailsForRecommendations(input: {
-  profileId: string;
-  ingredients: IngredientItem[];
-  recipes: Array<RecipeRecommendation | RecipeDetail>;
-  profileInput?: Partial<ChildProfile> | null;
-  generationOptions?: GenerationLocaleOptions;
-}): Promise<{ data: RecipeDetail[] } | { error: RecommendationError }> {
-  const validation = validateRecommendationInput(input.profileId, input.ingredients, input.profileInput);
-
-  if ('error' in validation) {
-    return { error: validation.error };
+export async function getRecipeDetailsForRecommendations(
+  input: DetailInput & { recipes: RecipeRecommendation[] },
+) {
+  if (input.recipes.length > 3) return { error: { code: 'INVALID_ARGUMENT', message: 'Maximum 3 recipes' } };
+  const data: RecipeDetail[] = [];
+  for (const recipe of input.recipes) {
+    const result = await getRecipeDetailForRecommendation({ ...input, recipe });
+    if ('error' in result) return result;
+    data.push(result.data);
   }
-
-  const embeddedDetails = input.recipes.filter(isRecipeDetailPayload);
-  const catalogDetails = input.recipes
-    .filter((recipe) => !isRecipeDetailPayload(recipe))
-    .map((recipe) => recipeCatalog.find((item) =>
-      item.id === recipe.id && hasSameRecipeIdentity(item.name, recipe.name),
-    ))
-    .filter((recipe): recipe is RecipeDetail => Boolean(recipe));
-  const existingDetailIds = new Set([...embeddedDetails, ...catalogDetails].map((recipe) => recipe.id));
-  const missingRecipes = input.recipes
-    .filter((recipe): recipe is RecipeRecommendation => !isRecipeDetailPayload(recipe))
-    .filter((recipe) => !existingDetailIds.has(recipe.id));
-
-  if (missingRecipes.length === 0) {
-    return { data: [...embeddedDetails, ...catalogDetails] };
-  }
-
-  if (!isSiliconFlowConfigured()) {
-    return {
-      error: {
-        code: 'MODEL_PROVIDER_NOT_CONFIGURED',
-        message: '服务端未配置 SiliconFlow API Key，无法生成菜谱详情。',
-      },
-    };
-  }
-
-  try {
-    const generatedDetails = await withTimeout(
-      generateRecipeDetails(validation.profile, input.ingredients, missingRecipes, input.generationOptions),
-      recipeDetailModelTimeoutMs,
-      '接口数据响应超时',
-    );
-    return {
-      data: [...embeddedDetails, ...catalogDetails, ...generatedDetails],
-    };
-  } catch (error) {
-    return {
-      error: {
-        code: 'RECIPE_DETAIL_UNAVAILABLE',
-        message: error instanceof Error ? error.message : '菜谱详情生成失败。',
-      },
-    };
-  }
+  return { data };
 }
 
 const filenameIngredientMap = ['番茄', '鸡蛋', '黄瓜', '玉米', '面条', '土豆', '南瓜', '胡萝卜'];
-
 export function extractIngredientsFromFilename(filename: string) {
   const lowered = filename.toLowerCase();
   const matches = filenameIngredientMap.filter((ingredient) => lowered.includes(ingredient.toLowerCase()));
@@ -576,11 +264,15 @@ export function extractIngredientsFromFilename(filename: string) {
 
 export function parseIngredientJson(content: string, source: IngredientItem['source']) {
   const parsed = JSON.parse(content) as {
-    ingredients?: Array<{ name?: string; quantity?: string }>;
+    ingredients?: Array<{ name?: string; quantity?: string; confidence?: number }>;
   };
 
   const items = parsed.ingredients ?? [];
   return items
     .filter((item) => item.name)
-    .map((item) => createIngredient(item.name ?? '', source, item.quantity ?? '1份'));
+    .map((item) => ({
+      ...createIngredient(item.name!, source, item.quantity ?? ''),
+      name: item.name!,
+      ...(source === 'image' ? { confidence: item.confidence ?? 0 } : {}),
+    }));
 }

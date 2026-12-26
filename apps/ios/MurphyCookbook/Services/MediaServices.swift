@@ -104,6 +104,16 @@ final class SpeechPlaybackService {
   }
 }
 
+extension UIImage {
+  var ingredientJPEG: Data? {
+    let limit = CGSize(width: 1280, height: 1280)
+    if max(size.width, size.height) * scale > limit.width {
+      return preparingThumbnail(of: limit)?.jpegData(compressionQuality: 0.84)
+    }
+    return jpegData(compressionQuality: 0.84)
+  }
+}
+
 struct CameraPicker: UIViewControllerRepresentable {
   let onImage: (Data) -> Void
 
@@ -114,7 +124,7 @@ struct CameraPicker: UIViewControllerRepresentable {
     picker.delegate = context.coordinator
     picker.sourceType =
       UIImagePickerController.isSourceTypeAvailable(.camera) ? .camera : .photoLibrary
-    picker.cameraCaptureMode = .photo
+    if picker.sourceType == .camera { picker.cameraCaptureMode = .photo }
     return picker
   }
 
@@ -130,7 +140,7 @@ struct CameraPicker: UIViewControllerRepresentable {
       didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
     ) {
       if let image = info[.originalImage] as? UIImage,
-        let data = image.jpegData(compressionQuality: 0.84)
+        let data = image.ingredientJPEG
       {
         parent.onImage(data)
       }

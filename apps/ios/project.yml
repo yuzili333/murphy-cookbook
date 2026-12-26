@@ -87,6 +87,7 @@ targets:
     info:
       path: MurphyCookbook/Resources/Info.plist
       properties:
+        CFBundleShortVersionString: "3.0"
         CFBundleDisplayName: Murphy's Cookbook
         UILaunchScreen: {}
         UIApplicationSceneManifest:
@@ -101,6 +102,10 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         NSCameraUsageDescription: 用相机拍摄食材，帮助识别可用食材。
+        NSCameraUsageDescription~iphone: Murphy sends photos to the online service to identify ingredients.
+        NSMicrophoneUsageDescription~iphone: Dictate a message or record a voice note for online transcription.
+        NSSpeechRecognitionUsageDescription~iphone: Turn spoken questions into editable text in Chat.
+        NSLocalNetworkUsageDescription~iphone: Connect to the local Murphy recipe service.
         NSMicrophoneUsageDescription: 使用麦克风把说出的食材转换成文字。
         NSSpeechRecognitionUsageDescription: 将语音中的食材名称识别为文字。
         NSAppTransportSecurity:

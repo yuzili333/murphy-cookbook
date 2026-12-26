@@ -26,8 +26,8 @@ public enum StreamRetryRequest: Hashable, Sendable {
 @MainActor
 @Observable
 public final class AppModel {
-  private static let recipeDetailCacheVersion = "guided-v5-parent-risk"
-  private static let recipeRecommendationCacheVersion = "compact-v3-capture"
+  private static let recipeDetailCacheVersion = "mastra-v1"
+  private static let recipeRecommendationCacheVersion = "mastra-v1"
   private static let welcomeTextZH =
     "嗨，小厨师！告诉我你有哪些食材，我会推荐适合小朋友的营养菜谱。"
   private static let welcomeTextEN =
@@ -64,12 +64,17 @@ public final class AppModel {
   public var selectedKnowledgeName: String?
   public var recipeDetails: [String: RecipeDetail] = [:]
   public var recipeDetailStates: [String: MessageDeliveryState] = [:]
+  public private(set) var detailProgress: [String: ReplyProgress] = [:]
   public var recipeDetailStreamingText: [String: String] = [:]
   public var recipeVideos: [String: CookingVideo] = [:]
   public var selectedRecipeID: String?
   public private(set) var isBootstrapped = false
 
-  private let api: APIClient
+  public let api: APIClient
+  public var exclusions: [String] = []
+  public var filters = ""
+  public private(set) var previews: [RecipeSummary] = []
+  public func waitForDetail(_ id: String) async { await recipeDetailTasks[id]?.value }
   private let persistence: PersistenceController
   private let imageStore: ImageStore
   private let defaults: UserDefaults
@@ -113,7 +118,7 @@ public final class AppModel {
     return text(Self.welcomeTextZH, Self.welcomeTextEN)
   }
 
-  public func bootstrap() async {
+  public func bootstrap(includeSeasonalSuggestions: Bool = true) async {
     do {
       sessions = try persistence.chats.load()
       favorites = try persistence.favorites.load()
@@ -133,7 +138,7 @@ public final class AppModel {
     await syncIntentFavorites()
     if ProcessInfo.processInfo.arguments.contains("-ui-testing-agent-demo") {
       installUITestSeasonalSuggestions()
-    } else {
+    } else if includeSeasonalSuggestions {
       await loadSeasonalSuggestions()
     }
     #if DEBUG
@@ -147,6 +152,7 @@ public final class AppModel {
   }
 
   public func setLocale(_ locale: AppLocale) {
+    if locale != self.locale { ingredientKnowledge.removeAll() }
     self.locale = locale
     persistSettings()
   }
@@ -201,15 +207,20 @@ public final class AppModel {
     activeTask = Task { await parseText(value) }
   }
 
-  public func parseText(_ text: String) async {
+  public func parseText(_ text: String, voice: Bool = false) async {
     guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
     isWorking = true
     statusMessage = self.text("正在识别食材…", "Recognizing ingredients…")
     errorMessage = nil
     appendMessage(ChatMessage(role: .user, text: text))
     do {
-      let parsed = try await api.parseIngredients(text: text)
+      let parsed = try await api.parseIngredients(text: text, locale: locale, voice: voice)
       try Task.checkCancellation()
+      guard !parsed.isEmpty else {
+        throw APIError(
+          status: 422, code: "EMPTY",
+          message: self.text("未识别出食材，请重试。", "No ingredients recognized. Please retry."))
+      }
       mergeIngredients(parsed)
       appendMessage(
         ChatMessage(
@@ -270,7 +281,13 @@ public final class AppModel {
           text: text("我上传了一张食材图片", "I uploaded an ingredient photo"),
           imageAssetID: assetID
         ))
-      let parsed = try await api.recognizeImage(data: data, mimeType: mimeType, filename: filename)
+      let parsed = try await api.recognizeImage(
+        data: data, mimeType: mimeType, filename: filename, locale: locale)
+      guard !parsed.isEmpty else {
+        throw APIError(
+          status: 422, code: "EMPTY",
+          message: self.text("未识别出食材，请重试。", "No ingredients recognized. Please retry."))
+      }
       mergeIngredients(parsed)
       appendMessage(
         ChatMessage(
@@ -294,7 +311,7 @@ public final class AppModel {
   }
 
   public func loadKnowledge(for ingredient: Ingredient, force: Bool = false) async {
-    let key = "safe-v2:\(locale.rawValue):\(ingredient.normalizedName ?? ingredient.name)"
+    let key = "mastra-v1:\(locale.rawValue):\(ingredient.normalizedName ?? ingredient.name)"
     selectedKnowledgeName = ingredient.name
     if !force,
       let cached: IngredientKnowledge = try? persistence.cache.value(
@@ -324,6 +341,7 @@ public final class AppModel {
     }
     guard !isRecommendingRecipes else { return }
     activeTask?.cancel()
+    previews = []
     isRecommendingRecipes = true
     let sessionID = activeSessionID
     activeTask = Task {
@@ -348,7 +366,9 @@ public final class AppModel {
     statusMessage = ""
   }
 
-  public func loadDetail(for recipe: RecipeSummary, force: Bool = false) {
+  public func loadDetail(
+    for recipe: RecipeSummary, force: Bool = false, sourceSessionID: String? = nil
+  ) {
     guard recipeDetailStates[recipe.id] != .streaming else { return }
     if !force, let existing = recipeDetails[recipe.id],
       existing.steps.count >= Self.minimumRecipeStepCount
@@ -360,7 +380,8 @@ public final class AppModel {
     recipeDetailStates[recipe.id] = .streaming
     recipeDetailStreamingText[recipe.id] = ""
     recipeDetailTasks[recipe.id]?.cancel()
-    let sessionID = activeSessionID
+    detailProgress[recipe.id] = ReplyProgress()
+    let sessionID = sessions.first(where: { $0.id == sourceSessionID })?.id ?? activeSessionID
     recipeDetailTasks[recipe.id] = Task {
       await runDetail(sessionID: sessionID, recipe: recipe, force: force)
     }
@@ -368,6 +389,7 @@ public final class AppModel {
 
   public func cancelDetailGeneration(recipeID: String) {
     recipeDetailTasks[recipeID]?.cancel()
+    detailProgress[recipeID] = nil
     recipeDetailTasks[recipeID] = nil
     if recipeDetailStates[recipeID] == .streaming {
       recipeDetailStates[recipeID] = .cancelled
@@ -510,10 +532,11 @@ public final class AppModel {
       let events = try await api.recommendationStream(
         ingredients: ingredients,
         userPrompt: text(
-          "请基于确认后的食材推荐儿童菜谱。", "Recommend kid-friendly recipes using the confirmed ingredients."),
+          "请基于确认后的食材推荐儿童菜谱。", "Recommend kid-friendly recipes using the confirmed ingredients.")
+          + " " + filters,
         childContext: session.childContext,
         locale: locale,
-        pinyinMode: pronunciationEnabled
+        pinyinMode: pronunciationEnabled, allergens: exclusions
       )
       for try await event in events {
         try Task.checkCancellation()
@@ -529,10 +552,14 @@ public final class AppModel {
         }
         if event.cardType == "recipe-card", let data = event.props?.data {
           response = try data.decode(RecommendationResponse.self)
+          previews = response?.recipes ?? []
         }
       }
-      let finalResponse = response ?? RecommendationResponse(recipes: [])
-      let markdown = streamedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      guard let finalResponse = response, !finalResponse.recipes.isEmpty else {
+        throw URLError(.cannotParseResponse)
+      }
+      let markdown =
+        streamedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         ? RecipeMarkdownComposer.recommendation(finalResponse, locale: locale)
         : streamedText
       publishStreamingText(markdown, messageID: messageID)
@@ -571,7 +598,7 @@ public final class AppModel {
     recipe: RecipeSummary,
     force: Bool
   ) async {
-    guard let session = sessions.first(where: { $0.id == sessionID }) else { return }
+    guard !Task.isCancelled, let session = sessions.first(where: { $0.id == sessionID }) else { return }
     let cacheKey = recipeDetailCacheKey(recipe, ingredients: session.ingredients)
     if !force,
       let cached: RecipeDetail = try? persistence.cache.value(
@@ -581,6 +608,7 @@ public final class AppModel {
       recipeDetails[recipe.id] = cached
       recipeDetailStates[recipe.id] = .complete
       recipeDetailStreamingText[recipe.id] = nil
+      detailProgress[recipe.id] = nil
       recipeDetailTasks[recipe.id] = nil
       return
     }
@@ -601,10 +629,11 @@ public final class AppModel {
         ingredients: session.ingredients,
         childContext: session.childContext,
         locale: locale,
-        pinyinMode: pronunciationEnabled
+        pinyinMode: pronunciationEnabled, allergens: exclusions
       )
       for try await event in events {
         try Task.checkCancellation()
+        if event.type == "status" { detailProgress[recipe.id]?.record(event) }
         if let delta = event.delta {
           streamedText += delta
           if Date().timeIntervalSince(lastPublishedAt) >= 0.05 {
@@ -630,23 +659,31 @@ public final class AppModel {
           detail = decoded
         }
       }
+      try Task.checkCancellation()
+      if detail == nil { throw URLError(.cannotParseResponse) }
       if let detail {
         recipeDetails[recipe.id] = detail
         try? persistence.cache.set(detail, for: cacheKey, kind: "detail")
       }
-      let markdown = streamedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      let markdown =
+        streamedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         ? detail.map { RecipeMarkdownComposer.detail($0, locale: locale) }
           ?? RecipeMarkdownComposer.summary(recipe, locale: locale)
         : streamedText
       recipeDetailStreamingText[recipe.id] = markdown
       recipeDetailStates[recipe.id] = .complete
+      detailProgress[recipe.id] = nil
       recipeDetailTasks[recipe.id] = nil
     } catch is CancellationError {
+      guard !Task.isCancelled else { return }
       recipeDetailStates[recipe.id] = .cancelled
+      detailProgress[recipe.id] = nil
       recipeDetailTasks[recipe.id] = nil
       return
     } catch {
+      guard !Task.isCancelled else { return }
       recipeDetailStates[recipe.id] = .failed
+      detailProgress[recipe.id] = nil
       recipeDetailTasks[recipe.id] = nil
     }
   }
@@ -697,7 +734,7 @@ public final class AppModel {
     }
   }
 
-  private func mergeIngredients(_ values: [Ingredient]) {
+  public func mergeIngredients(_ values: [Ingredient]) {
     mutateActive { session in
       var merged = session.ingredients
       for value in values {
@@ -814,10 +851,12 @@ public final class AppModel {
     fallback: String
   ) {
     guard streamingMessageID == messageID else { return }
-    let finalText = streamingText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    let finalText =
+      streamingText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       ? fallback
       : streamingText
-    let recipes = sessions.first(where: { $0.id == sessionID })?.messages
+    let recipes =
+      sessions.first(where: { $0.id == sessionID })?.messages
       .first(where: { $0.id == messageID })?.recipes ?? []
     finishStreamingMessage(
       messageID: messageID,
@@ -830,19 +869,22 @@ public final class AppModel {
 
   func recommendationCacheKey(_ ingredients: [Ingredient]) -> String {
     Self.recipeRecommendationCacheVersion + ":"
-      + ingredients.map { ($0.normalizedName ?? $0.name).lowercased() }.sorted().joined(separator: "|")
-      + ":\(locale.rawValue):\(pronunciationEnabled)"
+      + ingredients.map { ($0.normalizedName ?? $0.name).lowercased() }.sorted().joined(
+        separator: "|")
+      + ":\(locale.rawValue):\(pronunciationEnabled):\(exclusions.sorted()):\(filters)"
   }
 
   func recipeDetailCacheKey(_ recipe: RecipeSummary, ingredients: [Ingredient]) -> String {
-    let ingredientKey = ingredients
+    let ingredientKey =
+      ingredients
       .map { ($0.normalizedName ?? $0.name).lowercased() }
       .sorted()
       .joined(separator: "|")
     let recipeName = recipe.name
       .trimmingCharacters(in: .whitespacesAndNewlines)
       .lowercased()
-    return "\(Self.recipeDetailCacheVersion):\(recipeName):\(ingredientKey):\(locale.rawValue):\(pronunciationEnabled)"
+    return
+      "\(Self.recipeDetailCacheVersion):\(recipeName):\(recipe.id):\(exclusions.sorted()):\(ingredientKey):\(locale.rawValue):\(pronunciationEnabled)"
   }
 
   private func localized(_ error: Error) -> String {

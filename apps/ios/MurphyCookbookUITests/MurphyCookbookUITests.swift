@@ -2,6 +2,12 @@ import XCTest
 
 @MainActor
 final class MurphyCookbookUITests: XCTestCase {
+  override func setUp() async throws {
+    try await super.setUp()
+    let tablet = await MainActor.run { UIDevice.current.userInterfaceIdiom == .pad }
+    try XCTSkipUnless(tablet, "iPad conversation interface")
+  }
+
   private func makeApp(
     demo: Bool = false,
     slowDetail: Bool = false,

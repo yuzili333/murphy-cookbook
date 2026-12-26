@@ -7,7 +7,7 @@ import {
   generateRecipePlan,
   isSiliconFlowConfigured,
   type SiliconFlowCallMetrics,
-} from '../siliconflow.js';
+} from '../mastra/kitchen.js';
 import type { ChildProfile, IngredientItem, RecipeDetailRecipeInput } from '../data.js';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -51,8 +51,8 @@ interface RunResult {
 const defaultModels = ['Qwen/Qwen3.5-9B'];
 const defaultAttempts = 1;
 const promptVersions: Record<BenchmarkTask, string> = {
-  recommendation: 'compact-v1',
-  steps: 'guided-v3',
+  recommendation: 'mastra-v1',
+  steps: 'mastra-v1',
 };
 const defaultProfile: ChildProfile = {
   id: 'benchmark_profile',

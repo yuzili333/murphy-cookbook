@@ -6,9 +6,6 @@ const llmLogFile = resolve(localLogDir, 'llm-calls.log');
 
 export function shouldUseLocalDebugLog() {
   return !(
-    process.env.NETLIFY ||
-    process.env.AWS_LAMBDA_FUNCTION_NAME ||
-    process.env.LAMBDA_TASK_ROOT ||
     process.env.NODE_ENV === 'production'
   );
 }

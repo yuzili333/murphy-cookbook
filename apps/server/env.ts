@@ -4,9 +4,6 @@ import { config } from 'dotenv';
 
 export function loadServerEnv() {
   if (
-    process.env.NETLIFY ||
-    process.env.AWS_LAMBDA_FUNCTION_NAME ||
-    process.env.LAMBDA_TASK_ROOT ||
     process.env.NODE_ENV === 'production'
   ) {
     return;

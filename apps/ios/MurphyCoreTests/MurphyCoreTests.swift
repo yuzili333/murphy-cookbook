@@ -210,7 +210,8 @@ final class MurphyCoreTests: XCTestCase {
     XCTAssertEqual(ingredients.map(\.name), ["番茄"])
   }
 
-  func testUploadLargerThanTwentyFiveMegabytesIsRejectedBeforeNetworking() async {
+  func testUploadLargerThanTenMegabytesIsRejectedBeforeNetworking() async {
+    XCTAssertEqual(APIClient.maximumUploadBytes, 10 * 1_024 * 1_024)
     let tooLarge = Data(count: APIClient.maximumUploadBytes + 1)
     do {
       _ = try await makeClient().recognizeImage(
@@ -358,6 +359,11 @@ final class MurphyCoreTests: XCTestCase {
 
     XCTAssertNotEqual(original, english)
     XCTAssertNotEqual(english, withoutPinyin)
+    model.exclusions=["Milk"]
+    let dairyFree=model.recommendationCacheKey(ingredients)
+    XCTAssertNotEqual(withoutPinyin,dairyFree)
+    model.filters="easy"
+    XCTAssertNotEqual(dairyFree,model.recommendationCacheKey(ingredients))
   }
 
   @MainActor
@@ -568,7 +574,7 @@ final class MurphyCoreTests: XCTestCase {
     let ingredients = [Ingredient(name: "番茄"), Ingredient(name: "鸡蛋")]
     let original = model.recipeDetailCacheKey(recipe, ingredients: ingredients)
 
-    XCTAssertTrue(original.hasPrefix("guided-v5-parent-risk:番茄炒蛋:"))
+    XCTAssertTrue(original.hasPrefix("mastra-v1:番茄炒蛋:"))
     XCTAssertNotEqual(
       original,
       model.recipeDetailCacheKey(

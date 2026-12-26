@@ -1,37 +1,24 @@
-# GitHub Actions CI/CD
+# Murphy on lilicoconut.me
 
-## Required GitHub Secrets
+The Chengdu host runs an existing HTTPS Nginx service. Its /api/v1/ routes, WeChat login, ACME, images, videos, and site root belong to other services. Keep them unchanged. [Murphy Web](https://lilicoconut.me/murphy/) and iPhone call `https://lilicoconut.me/murphy/api/v1`. The Caddy gateway serves the Web build from a read-only mount. It revalidates the shell and service worker, caches versioned assets and returns HTTP 410 for retired pages and the admin UI.
 
-Configure these secrets in GitHub repository settings:
+## First installation
 
-- `NETLIFY_AUTH_TOKEN`: Netlify personal access token.
-- `NETLIFY_SITE_ID`: Target Netlify site ID.
-- `SILICONFLOW_API_KEY`: SiliconFlow private API token.
-- `MONGODB_URI`: MongoDB connection string for shared recipe video configuration storage.
-- Optional `VIDEO_CONFIG_ADMIN_USER`: recipe video admin username. Defaults to `yuzili`.
-- Optional `VIDEO_CONFIG_ADMIN_PASSWORD`: recipe video admin password. Defaults to `yuzili333`.
-- Optional `VIDEO_CONFIG_TOKEN_SECRET`: signing secret for recipe video admin sessions. Defaults to `NETLIFY_AUTH_TOKEN` in the deployment workflow.
-- Optional `RECIPE_VIDEO_MONGODB_TLS`: explicit MongoDB TLS switch. Leave empty for automatic Atlas/SRV detection.
-- Optional `RECIPE_VIDEO_MONGODB_FAMILY`: MongoDB socket IP family. Defaults to `4`.
+1. Build on an amd64 runner with the Docker workflow. Tags produce artifacts. Manual runs default to build only. Keep secrets out of build arguments and artifacts. Verify both archives with `sha256sum -c SHA256SUMS`. Extract `web.tgz` in the same release directory as `compose.yaml`. The resulting `web/` contains only `index.html`, `sw.js`, `assets/` and `brand/`.
+2. From the repository root, run `node deploy/runtime-env.mjs "$private_dir/server.env" .env` in a private staging directory. The generator exports only SILICONFLOW_API_KEY and SILICONFLOW_QWEN_MODEL and refuses to overwrite a file. Transfer server.env over pinned SSH to the release directory with mode 0600 and remove the staging copy. Compose loads these values only into the API container. Docker administrators can read them. Optional settings such as MODEL_VISION, MONGODB_URI and video administration credentials belong in the protected /opt/murphy/optional.env. Without MongoDB the catalog lives in the murphy_video-config volume. Seed only an empty catalog.
+3. Check port 18081 and run `bash release.sh --preflight` on the Linux host before loading images. The deployment budget reserves 320 MiB for the API, 32 MiB for the gateway and 160 MiB for startup. The check requires at least 512 MiB available and less than 1% full memory stalls over both 10 and 60 seconds when Linux PSI is available. Verify SHA256SUMS, run `docker load -i images.tgz` and place the files in a private version directory under /opt/murphy/releases. Run `MURPHY_STATE_DIR=/opt/murphy bash release.sh murphy-api:VERSION`. The script waits for container health and checks the routed response. It leaves the gateway bound to the loopback interface.
+4. Back up the active Nginx host configuration. Include deploy/nginx.inc once in the existing lilicoconut.me TLS server block. Run `nginx -t` before reloading. Run `node deploy/check.mjs https://lilicoconut.me/murphy/`. Verify an SSE request, existing /api/v1/health and a media URL. Restore the backup if verification fails.
 
-## Netlify Runtime Environment
+## Subsequent releases
 
-Do not manually configure API runtime variables in Netlify. The `CD Netlify` GitHub Actions workflow syncs them before deployment:
+The GitHub production environment needs MURPHY_DEPLOY_TARGET (user@host), MURPHY_KNOWN_HOSTS, MURPHY_DEPLOY_KEY, SILICONFLOW_API_KEY and SILICONFLOW_QWEN_MODEL as secrets. A local .env stays on the computer. The deployment account needs Docker access and write access to the application directory. Use a manual workflow run on main with publish enabled. Only the publish job generates and streams server.env over SSH. Each release has its own directory so a failed internal health check can restore the previous image with its matching configuration. Retain the last working release and remove credentials from retired releases. For manual rollback, rerun the previous directory's release.sh with its original image tag and MURPHY_STATE_DIR=/opt/murphy. Database and media remain in place.
 
-- `SILICONFLOW_API_KEY` is read from GitHub Secrets.
-- `SILICONFLOW_QWEN_MODEL=Qwen/Qwen3.5-35B-A3B` is written as a non-secret production runtime variable.
-- `VIDEO_CONFIG_ADMIN_USER`, `VIDEO_CONFIG_ADMIN_PASSWORD`, and `VIDEO_CONFIG_TOKEN_SECRET` are synced for `/cookbook-video-config` authentication.
-- `MONGODB_URI`, `MONGODB_DB_NAME`, and `RECIPE_VIDEO_MONGODB_COLLECTION` are synced for shared recipe video configuration persistence.
-- `RECIPE_VIDEO_MONGODB_TLS` is optional. If unset, `mongodb+srv://` and `.mongodb.net` addresses use TLS automatically.
-- `RECIPE_VIDEO_MONGODB_FAMILY=4` is synced by default to avoid IPv6/SRV resolution issues in serverless runtimes.
+## Web-only release
 
-Do not commit real API keys to `.env`, workflow files, or documentation.
+For a Web update with the same healthy API image, use a fresh private directory on the same filesystem as the previous release. Stage the checked Web bundle, Caddyfile, compose.yaml and release.sh there. Hard-link the active release's protected server.env as server.env in the new directory. Run `MURPHY_STATE_DIR=/opt/murphy bash release.sh murphy-api:VERSION --gateway-only` with the active API tag. This replaces the gateway alone. If routed health or static checks fail, the script restarts the previous gateway. Retain its directory for rollback. To restore the previous Web build, run the same command in that previous Web release directory.
 
-## Workflows
+Run `node deploy/check.mjs https://lilicoconut.me/murphy/` to check public routing and both video matches. Run `MURPHY_LIVE_WEB=1 pnpm test:e2e` on a machine with Chrome for browser acceptance. It runs the deterministic browser suite against the public client plus production model and media tests. These tests send sample foods and a repository tomato image to the production API and can incur model charges. They supply a voice transcript and two local cookbook fixtures in isolated browser sessions. They do not modify the production video catalog. Set `MURPHY_SCREENSHOTS` to an absolute output directory to capture the live flows.
 
-- `.github/workflows/ci.yml`: runs API tests and full workspace build on pull requests and pushes.
-- `.github/workflows/cd-netlify.yml`: deploys to Netlify on `main`/`master` push or manual dispatch.
+## Operation
 
-The CD workflow passes both `--filter @murphy-cookbook/frontend` and `NETLIFY_SITE_ID` to Netlify CLI commands. The filter satisfies Netlify's monorepo project selection requirement, while the site ID pins the target Netlify site. Deployment uploads `apps/frontend/dist` as the static frontend and `apps/server/dist/netlify/functions` as the compiled Netlify Functions for `@murphy-cookbook/server`.
-
-If the `Sync Netlify runtime env` step reports `Unauthorized: could not retrieve project`, verify that `NETLIFY_AUTH_TOKEN` was created by a Netlify user or team member with access to the site identified by `NETLIFY_SITE_ID`.
+Public access needs no invitation or payment. The single API process checks both installation and source IP over rolling windows of 15 requests per minute and 200 per day. Four active requests share the server. In-memory counters reset on restart. The image limit is 10 MiB. Provider calls time out after 45 seconds per attempt and retry once before any item has been published. Browser debug endpoints and child profiles are disabled in production. Run pnpm harness:verify locally and see apps/ios/README.md for real-provider simulator checks.

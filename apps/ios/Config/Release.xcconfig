@@ -1,3 +1,1 @@
-// Replace with the production HTTPS endpoint before distribution.
-API_BASE_URL = https:/$()/example.invalid/api/v1
-
+API_BASE_URL = https:/$()/lilicoconut.me/murphy/api/v1

@@ -162,7 +162,7 @@ export function formatRecipeVideoStorageError(error: unknown) {
   if (/tlsv1 alert internal error|ssl3_read_bytes|SSL alert number 80/i.test(message)) {
     return [
       'MongoDB Atlas TLS 握手失败。',
-      '请检查 Atlas Network Access 是否允许 Netlify Functions 出站 IP 访问，',
+      '请检查 Atlas Network Access 是否允许 应用服务器 出站 IP 访问，',
       '并确认 MONGODB_URI 使用 mongodb+srv:// 连接串且密码中的特殊字符已 URL encode。',
     ].join('');
   }

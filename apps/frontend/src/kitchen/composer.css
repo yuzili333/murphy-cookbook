@@ -1,0 +1,185 @@
+.chat-composer {
+  --pine: #0d3c2c;
+  width: 100%;
+  min-width: 0;
+  flex: none;
+  color: var(--pine);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.chat-composer > :not(.cc-bar) {
+  margin: 0 8px 8px;
+}
+.chat-composer button {
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.chat-composer textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  appearance: none;
+  background: transparent;
+  color: var(--pine);
+  caret-color: var(--pine);
+  font:
+    450 16px/24px Inter,
+    system-ui,
+    sans-serif;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  resize: none;
+}
+.chat-composer > textarea {
+  width: calc(100% - 16px);
+}
+.chat-composer .cc-bar {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  padding: 5px;
+  border: 1px solid #d6e1dc;
+  background: white;
+  border-radius: 28px;
+  box-shadow: 0 3px 15px #0d3c2c12;
+}
+.chat-composer .cc-bar:focus-within,
+.chat-composer[data-dragging='true'] .cc-bar {
+  border-color: var(--pine);
+}
+.chat-composer[data-dragging='true'] .cc-bar {
+  background: #f3fadf;
+}
+.chat-composer .cc-bar button {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.chat-composer .cc-bar svg {
+  width: 23px;
+  height: 23px;
+}
+.chat-composer .cc-bar textarea {
+  min-height: 24px;
+  margin: 10px 0;
+  max-height: 120px;
+  outline: none;
+}
+.chat-composer textarea::placeholder {
+  color: #788680;
+}
+.chat-composer .cc-bar .cc-send {
+  background: #cff267;
+}
+.chat-composer .cc-bar .cc-send:disabled {
+  background: #f2fbd5;
+  color: #b5c7ad;
+  opacity: 1;
+}
+.chat-composer .cc-mic {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.chat-composer .cc-mic[aria-pressed='true'] {
+  color: #c63c32;
+}
+.chat-composer .cc-photos {
+  display: flex;
+  gap: 8px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.chat-composer .cc-photos > div {
+  flex: none;
+  width: 82px;
+  height: 64px;
+  position: relative;
+  border-radius: 14px;
+  background: #e8efe8;
+  overflow: hidden;
+}
+.chat-composer .cc-photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.chat-composer .cc-photos .cc-remove {
+  position: absolute;
+  inset: 3px 3px auto auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #000b;
+  width: 28px;
+  height: 28px;
+  color: white;
+}
+.chat-composer .cc-photos span,
+.chat-composer .cc-photos .cc-retry {
+  position: absolute;
+  inset: auto 0 0;
+  background: #0d3c2cdd;
+  color: white;
+  text-align: center;
+  font-size: 12px;
+  padding: 6px 0;
+}
+.chat-composer .cc-review {
+  text-align: left;
+  text-decoration: underline;
+  max-width: calc(100% - 16px);
+  max-height: 6em;
+  overflow: auto;
+}
+.chat-composer .cc-foods {
+  max-height: 4em;
+  overflow: auto;
+}
+.chat-composer .cc-recording,
+.chat-composer .cc-player,
+.chat-composer .cc-levels {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.chat-composer .cc-player button,
+.chat-composer .cc-recording button {
+  flex: none;
+  min-height: 42px;
+}
+.chat-composer .cc-player audio {
+  min-width: 0;
+  height: 40px;
+  flex: 1;
+}
+.chat-composer .cc-levels {
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+  gap: 2px;
+}
+.chat-composer .cc-levels i {
+  flex: 1;
+  max-width: 4px;
+  border-radius: 2px;
+  background: var(--pine);
+}
+@media (hover: hover) {
+  .chat-composer .cc-bar button:enabled:hover {
+    background: #e9f4d3;
+  }
+  .chat-composer .cc-bar .cc-send:enabled:hover {
+    background: #c1e85a;
+  }
+}

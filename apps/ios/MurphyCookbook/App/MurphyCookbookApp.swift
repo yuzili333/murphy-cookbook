@@ -20,9 +20,20 @@ struct MurphyCookbookApp: App {
   private let persistence: PersistenceController
 
   init() {
-    let persistence = try! PersistenceController()
+    let persistence = try! PersistenceController(
+      inMemory: ProcessInfo.processInfo.arguments.contains("-phone-ui-tests"))
     self.persistence = persistence
-    _model = State(initialValue: AppModel(api: .configured(), persistence: persistence))
+    let model = AppModel(api: .configured(), persistence: persistence)
+    if UIDevice.current.userInterfaceIdiom == .phone {
+      if UserDefaults.standard.string(forKey: "murphy.locale") == nil {
+        model.locale = Locale.preferredLanguages.first?.hasPrefix("zh") == true ? .zh : .en
+      }
+      #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-phone-ui-tests") { model.setLocale(.en) }
+      #endif
+      model.pronunciationEnabled = false
+    }
+    _model = State(initialValue: model)
     _ = MurphyShortcuts.self
   }
 
@@ -31,8 +42,13 @@ struct MurphyCookbookApp: App {
       RootGateView(model: model)
         .modelContainer(persistence.container)
         .environment(\.locale, Locale(identifier: model.locale.identifier))
-        .task { await model.bootstrap() }
-        .onChange(of: model.locale) { _, value in storedLocale = value.rawValue }
+        .task {
+          await model.bootstrap(
+            includeSeasonalSuggestions: UIDevice.current.userInterfaceIdiom != .phone)
+        }
+        .onChange(of: model.locale) { _, value in
+          storedLocale = value.rawValue
+        }
         .onChange(of: model.pronunciationEnabled) { _, value in storedPronunciation = value }
         .onChange(of: model.activeSessionID) { _, value in storedSessionID = value }
         .onChange(of: storedLocale) { _, value in

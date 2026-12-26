@@ -76,11 +76,13 @@ public struct RecipeSummary: Identifiable, Codable, Hashable, Sendable {
   public var ageRange: String?
   public var difficulty: String?
   public var estimatedTimeMinutes: Int?
+  public var servings: Int?
   public var fitReasons: [String]?
   public var riskAlerts: [String]?
   public var nutritionSummary: String?
   public var ingredients: [RecipeIngredient]?
   public var extraIngredients: [String]?
+  public var verifiedExclusions: [String]?
   public var canCookWithCurrentIngredients: Bool?
 
   public init(
@@ -181,6 +183,7 @@ public struct RecipeDetail: Identifiable, Codable, Hashable, Sendable {
   public var riskAlerts: [String]?
   public var nutritionSummary: String?
   public var extraIngredients: [String]?
+  public var verifiedExclusions: [String]?
   public var canCookWithCurrentIngredients: Bool?
   public var prepTimeMinutes: Int
   public var cookTimeMinutes: Int
@@ -415,8 +418,44 @@ public struct StreamProps: Codable, Hashable, Sendable {
   public var data: JSONValue?
 }
 
+/// A bounded record of public milestones. Never retain provider output or the request here.
+public struct ReplyProgress: Codable, Sendable {
+  public struct Stage: Codable, Equatable, Sendable {
+    public let code: String
+    public let message: String
+    public let milliseconds: Int
+  }
+  public let started: Date
+  public private(set) var stages: [Stage] = []
+  public private(set) var duration: TimeInterval?
+
+  public init(started: Date = .now) { self.started = started }
+
+  public func seconds(at date: Date) -> Int {
+    max(0, Int(duration ?? date.timeIntervalSince(started)))
+  }
+
+  public mutating func record(_ event: StreamEvent, at date: Date = .now) {
+    guard event.type == "status", let message = event.message else { return }
+    record(event.code ?? "status", message, at: date)
+  }
+
+  public mutating func record(_ code: String, _ message: String, at date: Date = .now) {
+    guard duration == nil, !message.isEmpty, stages.count < 32 else { return }
+    if stages.last?.code == code && stages.last?.message == message { return }
+    let elapsed = max(0, Int(date.timeIntervalSince(started) * 1000))
+    stages.append(Stage(code: code, message: String(message.prefix(180)), milliseconds: elapsed))
+  }
+
+  public mutating func complete(at date: Date = .now) {
+    if duration == nil { duration = max(0, date.timeIntervalSince(started)) }
+  }
+}
+
 public struct StreamEvent: Codable, Hashable, Sendable {
+  public var elapsedMs: Int?
   public var type: String
+  public var code: String?
   public var id: String?
   public var delta: String?
   public var cardType: String?

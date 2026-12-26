@@ -1,5 +1,5 @@
 import { MongoClient, ServerApiVersion, type Collection, type MongoClientOptions } from 'mongodb';
-import type { ModelTask } from './modelRouter.js';
+import type { ModelTask } from './mastra/runtime.js';
 
 export interface LlmCallMetricInput {
   operation: string;

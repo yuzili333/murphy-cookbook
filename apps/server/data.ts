@@ -28,6 +28,7 @@ export interface IngredientKnowledge {
 }
 
 export interface RecipeRecommendation {
+  verifiedExclusions?: string[];
   id: string;
   name: string;
   namePinyin?: string;

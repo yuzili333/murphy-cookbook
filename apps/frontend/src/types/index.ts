@@ -28,6 +28,8 @@ export interface IngredientKnowledge {
 }
 
 export interface RecipeRecommendation {
+  servings?: number;
+  verifiedExclusions?: string[];
   id: string;
   name: string;
   namePinyin?: string;
@@ -137,6 +139,7 @@ export type MessageNode =
   | { id: string; type: 'mermaid'; content: string };
 
 export type StreamEvent =
+  | { type: 'status'; message: string; code?: string; elapsedMs?: number }
   | { type: 'text-delta'; id: string; delta: string }
   | { type: 'text-done'; id: string }
   | { type: 'markdown-delta'; id: string; delta: string }

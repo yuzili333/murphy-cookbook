@@ -92,3 +92,11 @@ product-demo-report.pdf
 # Xcode per-user settings; keep shared schemes and Package.resolved
 /apps/ios/**/xcuserdata/
 /apps/ios/**/*.xcuserstate
+
+/deploy/server.env
+/deploy/optional.env
+/deploy/.release
+/deploy/.release-lock
+/deploy/web/
+
+/.pnpm-store/

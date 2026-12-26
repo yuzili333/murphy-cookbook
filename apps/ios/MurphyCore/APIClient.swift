@@ -49,7 +49,7 @@ private struct RecommendationPayload: Encodable {
   let locale: String
   let pinyinMode: Bool
   let sortBy = "balanced"
-  let allowExtraIngredients = true
+  let allowExtraIngredients = false
 }
 
 private struct DetailPayload: Encodable {
@@ -121,8 +121,8 @@ public struct SSEParser: Sendable {
 
 public actor APIClient {
   public static let recommendationTimeout: TimeInterval = 120
-  public static let detailTimeout: TimeInterval = 60
-  public static let maximumUploadBytes = 25 * 1_024 * 1_024
+  public static let detailTimeout: TimeInterval = 105
+  public static let maximumUploadBytes = 10 * 1_024 * 1_024
 
   private let baseURL: URL
   private let session: URLSession
@@ -137,15 +137,30 @@ public actor APIClient {
   }
 
   public static func configured(bundle: Bundle = .main) -> APIClient {
+    #if DEBUG
+      if let endpoint = UserDefaults.standard.string(forKey: "murphy.testEndpoint"),
+        let url = URL(string: endpoint), url.scheme == "https" || url.host == "127.0.0.1"
+      {
+        return APIClient(baseURL: url)
+      }
+    #endif
     let configured = bundle.object(forInfoDictionaryKey: "API_BASE_URL") as? String
     let url = URL(string: configured ?? "http://127.0.0.1:3001/api/v1")!
     return APIClient(baseURL: url)
   }
 
-  public func parseIngredients(text: String) async throws -> [Ingredient] {
-    struct Payload: Encodable { let text: String }
+  public func parseIngredients(text: String, locale: AppLocale = .zh, voice: Bool = false)
+    async throws -> [Ingredient]
+  {
+    struct Payload: Encodable {
+      let text: String?
+      let transcript: String?
+      let locale: String
+    }
     let result: IngredientsEnvelope = try await post(
-      "ingredients/parse-text", payload: Payload(text: text))
+      voice ? "ingredients/parse-voice" : "ingredients/parse-text",
+      payload: Payload(
+        text: voice ? nil : text, transcript: voice ? text : nil, locale: locale.rawValue))
     return result.ingredients
   }
 
@@ -178,14 +193,20 @@ public actor APIClient {
     )
   }
 
-  public func recognizeImage(data: Data, mimeType: String, filename: String) async throws
+  public func recognizeImage(
+    data: Data, mimeType: String, filename: String, locale: AppLocale = .zh
+  ) async throws
     -> [Ingredient]
   {
     guard data.count <= Self.maximumUploadBytes else {
-      throw APIError(status: 0, code: "IMAGE_TOO_LARGE", message: "图片不能超过 25 MB。")
+      throw APIError(status: 0, code: "IMAGE_TOO_LARGE", message: "图片不能超过 10 MB。")
     }
     let boundary = "MurphyBoundary-\(UUID().uuidString)"
     var body = Data()
+    body.append(
+      Data(
+        "--\(boundary)\r\nContent-Disposition: form-data; name=\"locale\"\r\n\r\n\(locale.rawValue)\r\n"
+          .utf8))
     body.append(Data("--\(boundary)\r\n".utf8))
     body.append(
       Data("Content-Disposition: form-data; name=\"image\"; filename=\"\(filename)\"\r\n".utf8))
@@ -202,14 +223,62 @@ public actor APIClient {
     return result.ingredients
   }
 
+  public func transcribe(data: Data, locale: String) async throws -> String {
+    struct Transcript: Decodable { let text: String }
+    let boundary = "Murphy-\(UUID().uuidString)"
+    var body = Data(
+      "--\(boundary)\r\nContent-Disposition: form-data; name=\"locale\"\r\n\r\n\(locale)\r\n".utf8)
+    body.append(
+      Data(
+        "--\(boundary)\r\nContent-Disposition: form-data; name=\"audio\"; filename=\"voice.wav\"\r\nContent-Type: audio/wav\r\n\r\n"
+          .utf8))
+    body.append(data)
+    body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+    var req = request(path: "chat/transcribe", timeout: Self.detailTimeout)
+    req.httpMethod = "POST"
+    req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+    req.httpBody = body
+    let value: Transcript = try await execute(req)
+    return value.text
+  }
+
+  public func chat(
+    message: String, history: [[String: String]], recipes: [RecipeSummary],
+    ingredients: [Ingredient], favorites: [String], memory: [String], allergens: [String],
+    locale: AppLocale
+  ) throws -> AsyncThrowingStream<StreamEvent, Error> {
+    struct Dish: Encodable {
+      let name: String
+      let ingredients: [RecipeIngredient]
+      let servings: Int?
+    }
+    struct Payload: Encodable {
+      let catalogVersion = "phone-v1"
+      let supportsServingCards = true
+      let message: String
+      let history: [[String: String]]
+      let recipes: [Dish]
+      let ingredients: [Ingredient]
+      let favorites, memory, allergens: [String]
+      let locale: String
+    }
+    let payload = Payload(
+      message: message, history: history,
+      recipes: recipes.map {
+        Dish(name: $0.name, ingredients: $0.ingredients ?? [], servings: $0.servings ?? 2)
+      }, ingredients: ingredients, favorites: favorites, memory: memory, allergens: allergens,
+      locale: locale.rawValue)
+    return try stream(path: "chat/stream", payload: payload, timeout: 110)
+  }
+
   public func recommendationStream(
     ingredients: [Ingredient],
     userPrompt: String,
     childContext: String,
     locale: AppLocale,
-    pinyinMode: Bool
+    pinyinMode: Bool, allergens: [String] = []
   ) throws -> AsyncThrowingStream<StreamEvent, Error> {
-    let profile = profilePayload(childContext: childContext, locale: locale)
+    let profile = profilePayload(childContext: childContext, locale: locale, allergens: allergens)
     let payload = RecommendationPayload(
       profile: profile,
       ingredients: ingredients,
@@ -226,10 +295,10 @@ public actor APIClient {
     ingredients: [Ingredient],
     childContext: String,
     locale: AppLocale,
-    pinyinMode: Bool
+    pinyinMode: Bool, allergens: [String] = []
   ) throws -> AsyncThrowingStream<StreamEvent, Error> {
     let payload = DetailPayload(
-      profile: profilePayload(childContext: childContext, locale: locale),
+      profile: profilePayload(childContext: childContext, locale: locale, allergens: allergens),
       ingredients: ingredients,
       recipe: .init(
         id: recipe.id,
@@ -252,6 +321,41 @@ public actor APIClient {
     return try stream(path: "recipes/detail/stream", payload: payload, timeout: Self.detailTimeout)
   }
 
+  public func ask(
+    recipe: RecipeSummary, step: CookingStep, history: [[String: String]], question: String,
+    allergens: [String], locale: AppLocale
+  ) throws -> AsyncThrowingStream<StreamEvent, Error> {
+    struct Payload: Encodable {
+      let recipe, step, question, locale: String
+      let history: [[String: String]]
+      let ingredients, allergens: [String]
+    }
+    return try stream(
+      path: "cooking/ask/stream",
+      payload: Payload(
+        recipe: recipe.name,
+        step: String(
+          (step.title + " " + step.description + " " + (step.parentAction ?? "")).prefix(600)),
+        question: question, locale: locale.rawValue, history: Array(history.suffix(8)),
+        ingredients: recipe.ingredients?.map { $0.name } ?? [], allergens: allergens),
+      timeout: Self.detailTimeout)
+  }
+
+  public func feedback(recipe: RecipeSummary, liked: Bool, locale: AppLocale) async throws -> String
+  {
+    struct Feedback: Decodable { let praise, improvement, nextSuggestion: String }
+    struct Payload: Encodable {
+      let recipe: [String: String]
+      let tasteFeedback, locale: String
+    }
+    let result: Feedback = try await post(
+      "cooking-feedback",
+      payload: Payload(
+        recipe: ["name": recipe.name], tasteFeedback: liked ? "liked" : "disliked",
+        locale: locale.rawValue))
+    return [result.praise, result.improvement, result.nextSuggestion].joined(separator: " ")
+  }
+
   public func matchVideo(recipeName: String) async throws -> CookingVideo? {
     struct Payload: Encodable { let recipeName: String }
     let result: VideoEnvelope = try await post(
@@ -259,7 +363,9 @@ public actor APIClient {
     return result.video
   }
 
-  private func profilePayload(childContext: String, locale: AppLocale) -> ProfilePayload {
+  private func profilePayload(childContext: String, locale: AppLocale, allergens: [String])
+    -> ProfilePayload
+  {
     let defaultRules =
       locale == .zh
       ? ["低油脂", "轻口味", "膳食均衡", "维生素丰富"]
@@ -268,7 +374,7 @@ public actor APIClient {
       nickname: locale == .zh ? "小学阶段学生" : "Student",
       age: 8,
       tastePreferences: childContext.isEmpty ? defaultRules : [childContext],
-      allergens: [],
+      allergens: allergens,
       dietaryHabits: childContext.isEmpty ? defaultRules : [childContext]
     )
   }
@@ -285,8 +391,17 @@ public actor APIClient {
     return try await execute(request)
   }
 
+  private static let deviceID: String = {
+    let defaults = UserDefaults.standard
+    if let id = defaults.string(forKey: "murphy.installID") { return id }
+    let id = UUID().uuidString
+    defaults.set(id, forKey: "murphy.installID")
+    return id
+  }()
+
   private func request(path: String, timeout: TimeInterval) -> URLRequest {
     var request = URLRequest(url: baseURL.appendingPathComponent(path))
+    request.setValue(Self.deviceID, forHTTPHeaderField: "X-Murphy-Device")
     request.timeoutInterval = timeout
     request.cachePolicy = .reloadIgnoringLocalCacheData
     return request
@@ -335,20 +450,28 @@ public actor APIClient {
             )
           }
           var parser = SSEParser()
+          var finished = false
           for try await byte in bytes {
             try Task.checkCancellation()
             for event in try parser.append(Data([byte])) {
+              if event.type == "finish" || event.cardType == "recipe-detail" { finished = true }
               continuation.yield(event)
             }
           }
           for event in try parser.finish() {
+            if event.type == "finish" || event.cardType == "recipe-detail" { finished = true }
             continuation.yield(event)
           }
+          if !finished { throw URLError(.networkConnectionLost) }
           continuation.finish()
         } catch is CancellationError {
           continuation.finish()
         } catch let error as URLError {
-          continuation.finish(throwing: Self.transportError(error))
+          if path == "chat/stream" {
+            continuation.finish(throwing: error)
+          } else {
+            continuation.finish(throwing: Self.transportError(error))
+          }
         } catch {
           continuation.finish(throwing: error)
         }

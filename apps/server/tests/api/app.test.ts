@@ -12,29 +12,25 @@ import {
 } from '../../app.js';
 import { resolveLlmMetricsMongoRuntimeConfig } from '../../llmMetrics.js';
 
-test('normalizeApiRequestUrl maps Netlify function and bare v1 paths to api routes', () => {
-  assert.equal(
-    normalizeApiRequestUrl('/.netlify/functions/api/v1/video-config/auth'),
-    '/api/v1/video-config/auth',
-  );
+test('normalizeApiRequestUrl supports bare v1 paths', () => {
   assert.equal(normalizeApiRequestUrl('/v1/video-config/auth'), '/api/v1/video-config/auth');
   assert.equal(normalizeApiRequestUrl('/api/v1/video-config/auth'), '/api/v1/video-config/auth');
 });
 
-test('resolveVideoConfigAdminCredentials falls back to default admin credentials for missing or blank env', () => {
+test('resolveVideoConfigAdminCredentials disables admin credentials for missing or blank env', () => {
   assert.deepEqual(resolveVideoConfigAdminCredentials({}), {
-    username: 'yuzili',
-    password: 'yuzili333',
-    tokenSecret: 'murphy-cookbook-video-config-local-secret',
+    username: '',
+    password: '',
+    tokenSecret: '',
   });
   assert.deepEqual(resolveVideoConfigAdminCredentials({
     VIDEO_CONFIG_ADMIN_USER: ' ',
     VIDEO_CONFIG_ADMIN_PASSWORD: '',
     VIDEO_CONFIG_TOKEN_SECRET: '   ',
   }), {
-    username: 'yuzili',
-    password: 'yuzili333',
-    tokenSecret: 'murphy-cookbook-video-config-local-secret',
+    username: '',
+    password: '',
+    tokenSecret: '',
   });
   assert.deepEqual(resolveVideoConfigAdminCredentials({
     VIDEO_CONFIG_ADMIN_USER: ' admin ',
@@ -64,25 +60,25 @@ test('resolveLlmMetricsMongoRuntimeConfig uses MongoDB Atlas defaults', () => {
 });
 
 test('resolveVideoConfigAuthInput accepts direct, stringified, and nested deployed body shapes', () => {
-  assert.deepEqual(resolveVideoConfigAuthInput({ username: ' yuzili ', password: 'yuzili333' }), {
-    username: 'yuzili',
-    password: 'yuzili333',
+  assert.deepEqual(resolveVideoConfigAuthInput({ username: ' testuser ', password: 'sample-test-pass' }), {
+    username: 'testuser',
+    password: 'sample-test-pass',
   });
-  assert.deepEqual(resolveVideoConfigAuthInput('{"username":"yuzili","password":"yuzili333"}'), {
-    username: 'yuzili',
-    password: 'yuzili333',
+  assert.deepEqual(resolveVideoConfigAuthInput('{"username":"testuser","password":"sample-test-pass"}'), {
+    username: 'testuser',
+    password: 'sample-test-pass',
   });
-  assert.deepEqual(resolveVideoConfigAuthInput({ body: '{"username":"yuzili","password":"yuzili333"}' }), {
-    username: 'yuzili',
-    password: 'yuzili333',
+  assert.deepEqual(resolveVideoConfigAuthInput({ body: '{"username":"testuser","password":"sample-test-pass"}' }), {
+    username: 'testuser',
+    password: 'sample-test-pass',
   });
-  assert.deepEqual(resolveVideoConfigAuthInput({ payload: { username: 'yuzili', password: 'yuzili333' } }), {
-    username: 'yuzili',
-    password: 'yuzili333',
+  assert.deepEqual(resolveVideoConfigAuthInput({ payload: { username: 'testuser', password: 'sample-test-pass' } }), {
+    username: 'testuser',
+    password: 'sample-test-pass',
   });
-  assert.deepEqual(resolveVideoConfigAuthInput({}, { username: 'yuzili', password: 'yuzili333' }), {
-    username: 'yuzili',
-    password: 'yuzili333',
+  assert.deepEqual(resolveVideoConfigAuthInput({}, { username: 'testuser', password: 'sample-test-pass' }), {
+    username: 'testuser',
+    password: 'sample-test-pass',
   });
 });
 

@@ -21,11 +21,26 @@ function normalizeApiBase(base: string) {
   return base.endsWith('/') ? base.slice(0, -1) : base;
 }
 
-const API_BASE = normalizeApiBase(import.meta.env.VITE_API_BASE_URL ?? resolveDefaultApiBase());
+const API_BASE = normalizeApiBase(
+  import.meta.env.PROD
+    ? import.meta.env.BASE_URL + 'api/v1'
+    : import.meta.env.VITE_API_BASE_URL || resolveDefaultApiBase(),
+);
+
+function setDevice(headers: Headers) {
+  try {
+    const id = localStorage.getItem('murphy.device') || crypto.randomUUID();
+    localStorage.setItem('murphy.device', id);
+    headers.set('X-Murphy-Device', id);
+  } catch {
+    /* IP limits still apply without local storage. */
+  }
+}
 
 export interface GenerationLocaleOptions {
   locale?: 'zh' | 'en';
   pinyinMode?: boolean;
+  signal?: AbortSignal;
 }
 
 interface ApiEnvelope<T> {
@@ -66,10 +81,10 @@ function localizeApiErrorMessage(message: string) {
     '请求失败，请稍后尝试。': 'Request failed. Please try again later.',
     '流式消息解析失败。': 'Failed to parse the streaming response.',
     '菜谱推荐模型返回内容无法解析为有效JSON。': 'The recipe recommendation response could not be parsed.',
-    '菜谱推荐模型返回内容无法解析为有效JSON': 'The recipe recommendation response could not be parsed.',
+    菜谱推荐模型返回内容无法解析为有效JSON: 'The recipe recommendation response could not be parsed.',
     '菜谱步骤模型返回内容无法解析为有效JSON。': 'The cooking steps response could not be parsed.',
-    '菜谱步骤模型返回内容无法解析为有效JSON': 'The cooking steps response could not be parsed.',
-    '接口数据响应超时': 'Request timed out.',
+    菜谱步骤模型返回内容无法解析为有效JSON: 'The cooking steps response could not be parsed.',
+    接口数据响应超时: 'Request timed out.',
     '接口超时，稍后重试。': 'Request timed out. Please try again later.',
     '推荐失败，请稍后重试。': 'Recipe recommendation failed. Please try again later.',
     '菜谱推荐生成失败。': 'Recipe generation failed.',
@@ -115,6 +130,7 @@ function localizeApiErrorMessage(message: string) {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const isFormData = init?.body instanceof FormData;
   const headers = new Headers(init?.headers ?? {});
+  setDevice(headers);
 
   if (!isFormData && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
@@ -126,7 +142,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
-    let message = getCurrentLocale() === 'en' ? 'Request failed. Please try again later.' : '请求失败，请稍后再试。';
+    let message =
+      getCurrentLocale() === 'en' ? 'Request failed. Please try again later.' : '请求失败，请稍后再试。';
     let code: string | undefined;
 
     try {
@@ -146,6 +163,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 async function streamRequest(path: string, init: RequestInit, onEvent: (event: StreamEvent) => void) {
   const headers = new Headers(init.headers ?? {});
+  setDevice(headers);
   if (!(init.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
@@ -156,7 +174,8 @@ async function streamRequest(path: string, init: RequestInit, onEvent: (event: S
   });
 
   if (!response.ok || !response.body) {
-    let message = getCurrentLocale() === 'en' ? 'Request failed. Please try again later.' : '请求失败，请稍后再试。';
+    let message =
+      getCurrentLocale() === 'en' ? 'Request failed. Please try again later.' : '请求失败，请稍后再试。';
     try {
       const payload = (await response.json()) as { error?: { message?: string } };
       message = localizeApiErrorMessage(payload.error?.message ?? message);
@@ -185,22 +204,28 @@ async function streamRequest(path: string, init: RequestInit, onEvent: (event: S
   }
 }
 
-export function parseIngredientText(text: string) {
+export function parseIngredientText(text: string, locale = 'en', voice = false, signal?: AbortSignal) {
   const normalizedText = text.trim();
 
-  return request<{ ingredients: IngredientItem[] }>('/ingredients/parse-text', {
-    method: 'POST',
-    body: JSON.stringify({ text: normalizedText }),
-  });
+  return request<{ ingredients: IngredientItem[] }>(
+    voice ? '/ingredients/parse-voice' : '/ingredients/parse-text',
+    {
+      method: 'POST',
+      signal,
+      body: JSON.stringify({ [voice ? 'transcript' : 'text']: normalizedText, locale }),
+    },
+  );
 }
 
-export function uploadIngredientImage(file: File) {
+export function uploadIngredientImage(file: File, locale = 'en', signal?: AbortSignal) {
   const form = new FormData();
   form.append('image', file);
+  form.append('locale', locale);
 
   return request<ImageRecognitionResponse>('/ingredients/recognize-image', {
     method: 'POST',
     body: form,
+    signal,
   });
 }
 
@@ -240,19 +265,24 @@ export function streamRecommendations(
     source: ingredient.source,
   }));
 
-  return streamRequest('/recommendations/recipes/stream', {
-    method: 'POST',
-    body: JSON.stringify({
-      profileId: profile.id,
-      profile,
-      userPrompt,
-      locale: options.locale ?? 'zh',
-      pinyinMode: options.pinyinMode ?? true,
-      ingredients: normalizedIngredients,
-      sortBy: 'balanced',
-      allowExtraIngredients: true,
-    }),
-  }, onEvent);
+  return streamRequest(
+    '/recommendations/recipes/stream',
+    {
+      method: 'POST',
+      signal: options.signal,
+      body: JSON.stringify({
+        profileId: profile.id,
+        profile,
+        userPrompt,
+        locale: options.locale ?? 'zh',
+        pinyinMode: options.pinyinMode ?? true,
+        ingredients: normalizedIngredients,
+        sortBy: 'balanced',
+        allowExtraIngredients: false,
+      }),
+    },
+    onEvent,
+  );
 }
 
 export function streamGeneratedRecipeDetail(
@@ -263,38 +293,46 @@ export function streamGeneratedRecipeDetail(
     recipe: RecipeDetail | RecipeRecommendation;
     locale?: 'zh' | 'en';
     pinyinMode?: boolean;
+    signal?: AbortSignal;
   },
   onEvent: (event: StreamEvent) => void,
 ) {
   const recipe = payload.recipe;
-  return streamRequest('/recipes/detail/stream', {
-    method: 'POST',
-    body: JSON.stringify({
-      profileId: payload.profileId,
-      locale: payload.locale ?? 'zh',
-      pinyinMode: payload.pinyinMode ?? true,
-      ingredients: payload.ingredients.map((ingredient) => ({
-        name: ingredient.name,
-        normalizedName: ingredient.normalizedName ?? ingredient.name,
-        quantity: ingredient.quantity,
-        source: ingredient.source,
-      })),
-      recipe: {
-        id: recipe.id,
-        name: recipe.name,
-        namePinyin: recipe.namePinyin,
-        englishName: recipe.englishName,
-        ageRange: recipe.ageRange,
-        difficulty: recipe.difficulty,
-        estimatedTimeMinutes: recipe.estimatedTimeMinutes,
-        fitReasons: recipe.fitReasons,
-        riskAlerts: recipe.riskAlerts,
-        nutritionSummary: recipe.nutritionSummary,
-        extraIngredients: recipe.extraIngredients,
-        canCookWithCurrentIngredients: recipe.canCookWithCurrentIngredients,
-      },
-    }),
-  }, onEvent);
+  return streamRequest(
+    '/recipes/detail/stream',
+    {
+      method: 'POST',
+      signal: payload.signal,
+      body: JSON.stringify({
+        profileId: payload.profileId,
+        profile: payload.profile,
+        locale: payload.locale ?? 'zh',
+        pinyinMode: payload.pinyinMode ?? true,
+        ingredients: payload.ingredients.map((ingredient) => ({
+          name: ingredient.name,
+          normalizedName: ingredient.normalizedName ?? ingredient.name,
+          quantity: ingredient.quantity,
+          source: ingredient.source,
+        })),
+        recipe: {
+          id: recipe.id,
+          name: recipe.name,
+          namePinyin: recipe.namePinyin,
+          englishName: recipe.englishName,
+          ingredients: recipe.ingredients,
+          ageRange: recipe.ageRange,
+          difficulty: recipe.difficulty,
+          estimatedTimeMinutes: recipe.estimatedTimeMinutes,
+          fitReasons: recipe.fitReasons,
+          riskAlerts: recipe.riskAlerts,
+          nutritionSummary: recipe.nutritionSummary,
+          extraIngredients: recipe.extraIngredients,
+          canCookWithCurrentIngredients: recipe.canCookWithCurrentIngredients,
+        },
+      }),
+    },
+    onEvent,
+  );
 }
 
 export function loginVideoConfig(payload: { username: string; password: string }) {
@@ -354,4 +392,45 @@ export function matchRecipeVideo(recipeName: string) {
     method: 'POST',
     body: JSON.stringify({ recipeName }),
   });
+}
+
+export function askStep(
+  input: {
+    recipe: string;
+    step: string;
+    question: string;
+    history: { role: string; text: string }[];
+    ingredients: string[];
+    allergens: string[];
+    locale: string;
+  },
+  signal: AbortSignal,
+  onText: (delta: string) => void,
+  onStatus?: (event: Extract<StreamEvent, {type:'status'}>) => void,
+) {
+  return streamRequest(
+    '/cooking/ask/stream',
+    { method: 'POST', body: JSON.stringify(input), signal },
+    (event) => {
+      if (event.type === 'error') throw new Error(event.message);
+      if (event.type === 'status') onStatus?.(event);
+      if (event.type === 'text-delta') onText(event.delta);
+    },
+  );
+}
+
+export function cookingFeedback(name: string, liked: boolean, locale: string) {
+  return request<{ praise: string; improvement: string; nextSuggestion: string }>('/cooking-feedback', {
+    method: 'POST',
+    body: JSON.stringify({ recipe: { name }, tasteFeedback: liked ? 'liked' : 'disliked', locale }),
+  });
+}
+export function chatStream(body: unknown, signal: AbortSignal, onEvent: (event: StreamEvent) => void) {
+  return streamRequest('/chat/stream', { method: 'POST', body: JSON.stringify(body), signal }, onEvent);
+}
+export async function transcribe(audio: Blob, locale: string, signal?: AbortSignal) {
+  const form = new FormData();
+  form.append('audio', audio, 'voice.wav');
+  form.append('locale', locale);
+  return (await request<{ text: string }>('/chat/transcribe', { method: 'POST', body: form, signal })).text;
 }

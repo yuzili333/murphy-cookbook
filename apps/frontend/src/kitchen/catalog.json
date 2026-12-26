@@ -1,0 +1,1517 @@
+{
+  "dishes" : [
+    {
+      "avoid" : [
+        "Milk",
+        "Wheat"
+      ],
+      "fact" : "The twists in pasta catch tiny pockets of sauce.",
+      "id" : "pastaDish",
+      "ingredients" : [
+        {
+          "name" : "Cherry tomatoes",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Wheat pasta",
+          "quantity" : "5 oz"
+        },
+        {
+          "name" : "Cooked chicken",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Cream",
+          "quantity" : "¼ cup"
+        },
+        {
+          "name" : "Grated Parmesan",
+          "quantity" : "2 tbsp"
+        }
+      ],
+      "meal" : "Dinner",
+      "minutes" : 20,
+      "name" : "Creamy Tomato Chicken Pasta",
+      "protein" : true,
+      "steps" : [
+        {
+          "description" : "Rinse the tomatoes and measure the pasta and cream.",
+          "image" : "rinseTomatoes",
+          "parentAction" : "Halve the tomatoes and dice the cooked chicken.",
+          "title" : "Get ready"
+        },
+        {
+          "description" : "Set out two bowls and measure the Parmesan.",
+          "image" : "stepPastaDish2",
+          "parentAction" : "Boil the pasta according to the package directions and drain.",
+          "title" : "Cook the pasta"
+        },
+        {
+          "description" : "Keep clear of the hot pan.",
+          "image" : "stepPastaDish3",
+          "parentAction" : "Soften the tomatoes in a skillet. Stir in the cream and chicken, heat through and toss with the pasta.",
+          "title" : "Make the sauce"
+        },
+        {
+          "description" : "Sprinkle Parmesan over each bowl once it’s safe to touch.",
+          "image" : "stepPastaDish4",
+          "parentAction" : "Portion the pasta and let it cool.",
+          "title" : "Serve"
+        }
+      ],
+      "tools" : "Pot, colander, knife, skillet"
+    },
+    {
+      "avoid" : [
+        "Milk"
+      ],
+      "fact" : "Avocados grow on trees and are botanically berries.",
+      "id" : "saladDish",
+      "ingredients" : [
+        {
+          "name" : "Cooked chicken",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Avocado",
+          "quantity" : "1"
+        },
+        {
+          "name" : "Mixed greens",
+          "quantity" : "3 cups"
+        },
+        {
+          "name" : "Red cabbage",
+          "quantity" : "½ cup"
+        },
+        {
+          "name" : "Feta",
+          "quantity" : "2 tbsp"
+        },
+        {
+          "name" : "Lemon juice",
+          "quantity" : "1 tbsp"
+        }
+      ],
+      "meal" : "Lunch",
+      "minutes" : 10,
+      "name" : "Chicken + Avocado Crunch Salad",
+      "protein" : true,
+      "steps" : [
+        {
+          "description" : "Rinse and dry the greens and cabbage.",
+          "image" : "stepSaladDish1",
+          "parentAction" : "Shred the cabbage, cube the avocado and slice the cooked chicken.",
+          "title" : "Prep the greens"
+        },
+        {
+          "description" : "Toss the greens and cabbage with lemon juice. Divide between two plates.",
+          "image" : "stepSaladDish2",
+          "title" : "Build the salad"
+        },
+        {
+          "description" : "Add chicken and avocado. Crumble the feta on top.",
+          "image" : "stepSaladDish3",
+          "title" : "Top and serve"
+        }
+      ],
+      "tools" : "Knife, cutting board, salad bowl"
+    },
+    {
+      "avoid" : [
+        "Eggs",
+        "Milk",
+        "Wheat"
+      ],
+      "fact" : "Whisking traps bubbles that puff up as eggs cook.",
+      "id" : "eggsDish",
+      "ingredients" : [
+        {
+          "name" : "Eggs",
+          "quantity" : "4"
+        },
+        {
+          "name" : "Cooked potatoes",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Wheat bread",
+          "quantity" : "2 slices"
+        },
+        {
+          "name" : "Butter",
+          "quantity" : "1 tbsp"
+        }
+      ],
+      "meal" : "Breakfast",
+      "minutes" : 15,
+      "name" : "Scrambled Eggs + Crispy Potatoes",
+      "protein" : true,
+      "steps" : [
+        {
+          "description" : "Set out two plates.",
+          "image" : "stepEggsDish1",
+          "parentAction" : "Halve the potatoes. Whisk the eggs and wash hands and utensils after handling them.",
+          "title" : "Get ready"
+        },
+        {
+          "description" : "Stay clear of the stove.",
+          "image" : "stepEggsDish2",
+          "parentAction" : "Brown the potatoes in half the butter until hot throughout. Toast the bread.",
+          "title" : "Crisp the potatoes"
+        },
+        {
+          "description" : "Wait for the plates to cool before eating.",
+          "image" : "stepEggsDish3",
+          "parentAction" : "Stir the eggs in the remaining butter until fully set. Serve with potatoes and toast.",
+          "title" : "Scramble and serve"
+        }
+      ],
+      "tools" : "Knife, whisk, skillet, toaster"
+    },
+    {
+      "avoid" : [
+        "Fish",
+        "Milk",
+        "Wheat"
+      ],
+      "fact" : "Bagels get their chewy crust from a quick boil before baking.",
+      "id" : "bagelDish",
+      "ingredients" : [
+        {
+          "name" : "Plain wheat bagels",
+          "quantity" : "2"
+        },
+        {
+          "name" : "Cream cheese",
+          "quantity" : "4 tbsp"
+        },
+        {
+          "name" : "Cooked salmon",
+          "quantity" : "6 oz"
+        },
+        {
+          "name" : "Red onion",
+          "quantity" : "¼"
+        }
+      ],
+      "meal" : "Breakfast",
+      "minutes" : 10,
+      "name" : "Salmon + Cream Cheese Bagels",
+      "protein" : true,
+      "steps" : [
+        {
+          "description" : "Measure the cream cheese.",
+          "image" : "stepBagelDish1",
+          "parentAction" : "Split and toast the bagels, thinly slice the onion and check the salmon for bones.",
+          "title" : "Prep the bagels"
+        },
+        {
+          "description" : "Spread cream cheese on the cooled bagels. Top with flaked salmon and onion.",
+          "image" : "stepBagelDish2",
+          "title" : "Spread and top"
+        }
+      ],
+      "tools" : "Knife, toaster, spoon"
+    },
+    {
+      "avoid" : [
+        "Sesame",
+        "Soy",
+        "Wheat"
+      ],
+      "fact" : "Each broccoli floret is a cluster of tiny unopened flowers.",
+      "id" : "riceDish",
+      "ingredients" : [
+        {
+          "name" : "Broccoli",
+          "quantity" : "2 cups"
+        },
+        {
+          "name" : "Cooked chicken",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Steamed rice",
+          "quantity" : "2 cups"
+        },
+        {
+          "name" : "Teriyaki sauce",
+          "quantity" : "2 tbsp"
+        }
+      ],
+      "meal" : "Dinner",
+      "minutes" : 15,
+      "name" : "Broccoli Chicken Rice Bowls",
+      "protein" : true,
+      "steps" : [
+        {
+          "description" : "Rinse the broccoli and measure the sauce.",
+          "image" : "stepRiceDish1",
+          "parentAction" : "Cut the broccoli into florets and dice the chicken.",
+          "title" : "Prepare"
+        },
+        {
+          "description" : "Set out two bowls.",
+          "image" : "stepRiceDish2",
+          "parentAction" : "Steam the broccoli until tender. Toss it with the cooked chicken and sauce in a pan until hot throughout.",
+          "title" : "Steam and toss"
+        },
+        {
+          "description" : "Let the bowls cool before mixing.",
+          "image" : "stepRiceDish3",
+          "parentAction" : "Divide the rice and chicken mixture between the bowls.",
+          "title" : "Make the bowls"
+        }
+      ],
+      "tools" : "Knife, steamer, pan"
+    },
+    {
+      "avoid" : [
+        "Milk",
+        "Wheat"
+      ],
+      "fact" : "Cucumbers are in the same plant family as melons.",
+      "id" : "sandwichDish",
+      "ingredients" : [
+        {
+          "name" : "Wheat bread",
+          "quantity" : "4 slices"
+        },
+        {
+          "name" : "Cucumber",
+          "quantity" : "½"
+        },
+        {
+          "name" : "Cream cheese",
+          "quantity" : "3 tbsp"
+        },
+        {
+          "name" : "Dill",
+          "quantity" : "1 tsp"
+        }
+      ],
+      "meal" : "Lunch",
+      "minutes" : 10,
+      "name" : "Cucumber Tea Sandwiches",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Rinse the cucumber and dill. Tear the dill into tiny pieces.",
+          "image" : "stepSandwichDish1",
+          "parentAction" : "Slice the cucumber thinly.",
+          "title" : "Get ready"
+        },
+        {
+          "description" : "Spread the cream cheese on the bread. Layer with cucumber and dill and close each sandwich.",
+          "image" : "stackCucumber",
+          "title" : "Stack"
+        },
+        {
+          "description" : "Arrange the triangles on a plate.",
+          "image" : "stepSandwichDish3",
+          "parentAction" : "Cut each sandwich into triangles.",
+          "title" : "Serve"
+        }
+      ],
+      "tools" : "Knife, board, spoon"
+    },
+    {
+      "avoid" : [
+        "Milk"
+      ],
+      "fact" : "The tiny specks on a strawberry are individual fruits.",
+      "id" : "yogurt",
+      "ingredients" : [
+        {
+          "name" : "Strawberries",
+          "quantity" : "½ cup"
+        },
+        {
+          "name" : "Blueberries",
+          "quantity" : "½ cup"
+        },
+        {
+          "name" : "Plain yogurt",
+          "quantity" : "1 cup"
+        }
+      ],
+      "meal" : "Breakfast",
+      "minutes" : 5,
+      "name" : "Fresh Berry Yogurt Bowls",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Wash and dry the berries.",
+          "image" : "rinseBerries",
+          "parentAction" : "Remove the stems and slice the strawberries.",
+          "title" : "Rinse the fruit"
+        },
+        {
+          "description" : "Spoon the yogurt into two bowls and top with berries.",
+          "image" : "layerBerry",
+          "title" : "Layer the bowls"
+        }
+      ],
+      "tools" : "Strainer, knife, spoon"
+    },
+    {
+      "avoid" : [
+        "Milk"
+      ],
+      "fact" : "Rolled oats are oat kernels pressed flat so they cook faster.",
+      "id" : "bananaOats",
+      "ingredients" : [
+        {
+          "name" : "Rolled oats",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Milk",
+          "quantity" : "2 cups"
+        },
+        {
+          "name" : "Banana",
+          "quantity" : "1"
+        },
+        {
+          "name" : "Cinnamon",
+          "quantity" : "¼ tsp"
+        }
+      ],
+      "meal" : "Breakfast",
+      "minutes" : 10,
+      "name" : "Banana Cinnamon Oats",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Measure the oats and milk.",
+          "image" : "stirOats",
+          "parentAction" : "Simmer together for about 5 minutes, stirring until creamy. Divide into bowls.",
+          "seconds" : 300,
+          "title" : "Stir the oats"
+        },
+        {
+          "description" : "Peel the banana. Once cool, top the oats with banana and cinnamon.",
+          "image" : "topOats",
+          "parentAction" : "Slice the banana and check that the oats have cooled.",
+          "title" : "Make a swirl"
+        }
+      ],
+      "tools" : "Saucepan, spoon, knife"
+    },
+    {
+      "avoid" : [
+        "Milk",
+        "Wheat"
+      ],
+      "fact" : "Ricotta means cooked again in Italian.",
+      "id" : "berryToast",
+      "ingredients" : [
+        {
+          "name" : "Wheat bread",
+          "quantity" : "2 slices"
+        },
+        {
+          "name" : "Strawberries",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Ricotta",
+          "quantity" : "½ cup"
+        }
+      ],
+      "meal" : "Breakfast",
+      "minutes" : 8,
+      "name" : "Strawberry Ricotta Toast",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Wash and dry the berries.",
+          "image" : "stepBerryToast1",
+          "parentAction" : "Toast the bread and slice the berries.",
+          "title" : "Get ready"
+        },
+        {
+          "description" : "Spread ricotta over the cooled toast. Arrange the berries in rows.",
+          "image" : "stepBerryToast2",
+          "title" : "Make a pattern"
+        }
+      ],
+      "tools" : "Toaster, knife, spoon"
+    },
+    {
+      "avoid" : [
+        "Eggs",
+        "Milk"
+      ],
+      "fact" : "A soft tortilla can act like an edible plate.",
+      "id" : "eggTacos",
+      "ingredients" : [
+        {
+          "name" : "Corn tortillas",
+          "quantity" : "4"
+        },
+        {
+          "name" : "Eggs",
+          "quantity" : "4"
+        },
+        {
+          "name" : "Avocado",
+          "quantity" : "1"
+        },
+        {
+          "name" : "Feta",
+          "quantity" : "2 tbsp"
+        },
+        {
+          "name" : "Olive oil",
+          "quantity" : "1 tsp"
+        }
+      ],
+      "meal" : "Breakfast",
+      "minutes" : 15,
+      "name" : "Sunny Egg Tacos",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Put two tortillas on each plate.",
+          "image" : "stepEggTacos1",
+          "parentAction" : "Halve and pit the avocado. Whisk the eggs, then wash hands and utensils.",
+          "title" : "Get ready"
+        },
+        {
+          "description" : "Scoop the avocado into a bowl and mash it.",
+          "image" : "stepEggTacos2",
+          "parentAction" : "Heat oil in a skillet and stir the eggs until fully set. Let them cool.",
+          "title" : "Scramble"
+        },
+        {
+          "description" : "Fill each tortilla with avocado, feta and egg. Fold in half.",
+          "image" : "stepEggTacos3",
+          "title" : "Fold"
+        }
+      ],
+      "tools" : "Skillet, whisk, knife"
+    },
+    {
+      "avoid" : [
+
+      ],
+      "fact" : "Black beans grow inside long pods.",
+      "id" : "beanBowl",
+      "ingredients" : [
+        {
+          "name" : "Steamed rice",
+          "quantity" : "2 cups"
+        },
+        {
+          "name" : "Cooked black beans",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Cooked corn",
+          "quantity" : "½ cup"
+        },
+        {
+          "name" : "Cherry tomatoes",
+          "quantity" : "½ cup"
+        },
+        {
+          "name" : "Lime juice",
+          "quantity" : "1 tbsp"
+        }
+      ],
+      "meal" : "Lunch",
+      "minutes" : 10,
+      "name" : "Black Bean Confetti Bowls",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Rinse the beans and tomatoes separately.",
+          "image" : "stepBeanBowl1",
+          "parentAction" : "Quarter the tomatoes.",
+          "title" : "Rinse"
+        },
+        {
+          "description" : "Divide the rice between two bowls. Add beans, corn and tomatoes. Toss with lime juice.",
+          "image" : "stepBeanBowl2",
+          "title" : "Add color"
+        }
+      ],
+      "tools" : "Strainer, spoon, knife"
+    },
+    {
+      "avoid" : [
+        "Sesame",
+        "Wheat"
+      ],
+      "fact" : "The orange color in carrots comes from a pigment called carotene.",
+      "id" : "pinwheels",
+      "ingredients" : [
+        {
+          "name" : "Wheat tortillas",
+          "quantity" : "2"
+        },
+        {
+          "name" : "Hummus",
+          "quantity" : "½ cup"
+        },
+        {
+          "name" : "Carrot",
+          "quantity" : "1"
+        },
+        {
+          "name" : "Cucumber",
+          "quantity" : "½"
+        }
+      ],
+      "meal" : "Lunch",
+      "minutes" : 10,
+      "name" : "Rainbow Hummus Rolls",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Wash the veggies. Spread hummus over both tortillas.",
+          "image" : "stepPinwheels1",
+          "parentAction" : "Grate the carrot and slice cucumber into thin strips.",
+          "title" : "Get ready"
+        },
+        {
+          "description" : "Scatter veggies across each tortilla. Roll up snugly.",
+          "image" : "stepPinwheels2",
+          "parentAction" : "Slice each roll into pinwheels.",
+          "title" : "Roll tight"
+        }
+      ],
+      "tools" : "Grater, knife, spoon"
+    },
+    {
+      "avoid" : [
+        "Milk",
+        "Tree nuts",
+        "Wheat"
+      ],
+      "fact" : "Pasta shells are called conchiglie in Italian.",
+      "id" : "peaPasta",
+      "ingredients" : [
+        {
+          "name" : "Wheat pasta shells",
+          "quantity" : "5 oz"
+        },
+        {
+          "name" : "Green peas",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Basil pesto with pine nuts and Parmesan",
+          "quantity" : "3 tbsp"
+        }
+      ],
+      "meal" : "Lunch",
+      "minutes" : 20,
+      "name" : "Green Pea Pesto Shells",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Measure the pesto into a big bowl.",
+          "image" : "stepPeaPasta1",
+          "parentAction" : "Cook pasta and peas according to their packages. Drain and let cool slightly.",
+          "title" : "Cook the shells"
+        },
+        {
+          "description" : "Once a grown-up says it’s cool enough, mix the shells and peas with pesto.",
+          "image" : "stepPeaPasta2",
+          "title" : "Toss"
+        }
+      ],
+      "tools" : "Pot, colander, spoon"
+    },
+    {
+      "avoid" : [
+
+      ],
+      "fact" : "Mashed beans make soup creamy without adding cream.",
+      "id" : "beanSoup",
+      "ingredients" : [
+        {
+          "name" : "Cooked white beans",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Crushed tomatoes",
+          "quantity" : "2 cups"
+        },
+        {
+          "name" : "Water",
+          "quantity" : "½ cup"
+        },
+        {
+          "name" : "Basil leaves",
+          "quantity" : "4"
+        }
+      ],
+      "meal" : "Lunch",
+      "minutes" : 15,
+      "name" : "Tomato + White Bean Soup",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Use a fork to crush half the beans. Rinse and tear the basil.",
+          "image" : "stepBeanSoup1",
+          "title" : "Mash"
+        },
+        {
+          "description" : "Set out two bowls on a mat.",
+          "image" : "stepBeanSoup2",
+          "parentAction" : "Simmer all the beans, tomatoes and water for 10 minutes. Ladle into bowls and cool.",
+          "seconds" : 600,
+          "title" : "Simmer"
+        },
+        {
+          "description" : "Sprinkle the basil on top.",
+          "image" : "stepBeanSoup3",
+          "title" : "Finish"
+        }
+      ],
+      "tools" : "Pot, spoon, ladle"
+    },
+    {
+      "avoid" : [
+        "Fish"
+      ],
+      "fact" : "Lime juice can turn purple cabbage bright pink.",
+      "id" : "salmonTacos",
+      "ingredients" : [
+        {
+          "name" : "Cooked salmon",
+          "quantity" : "6 oz"
+        },
+        {
+          "name" : "Corn tortillas",
+          "quantity" : "4"
+        },
+        {
+          "name" : "Purple cabbage",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Lime juice",
+          "quantity" : "1 tbsp"
+        }
+      ],
+      "meal" : "Dinner",
+      "minutes" : 12,
+      "name" : "Salmon Crunch Tacos",
+      "protein" : true,
+      "steps" : [
+        {
+          "description" : "Rinse the cabbage and set out tortillas.",
+          "image" : "stepSalmonTacos1",
+          "parentAction" : "Shred the cabbage. Check the cooked salmon for bones and remove them.",
+          "title" : "Prep"
+        },
+        {
+          "description" : "Mix cabbage with lime juice. Flake salmon with a fork. Divide both among tortillas.",
+          "image" : "stepSalmonTacos2",
+          "title" : "Fill"
+        }
+      ],
+      "tools" : "Knife, cutting board, fork"
+    },
+    {
+      "avoid" : [
+        "Milk",
+        "Wheat"
+      ],
+      "fact" : "Queso means cheese in Spanish.",
+      "id" : "spinachMelt",
+      "ingredients" : [
+        {
+          "name" : "Wheat tortillas",
+          "quantity" : "2"
+        },
+        {
+          "name" : "Baby spinach",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Shredded cheddar",
+          "quantity" : "½ cup"
+        }
+      ],
+      "meal" : "Dinner",
+      "minutes" : 12,
+      "name" : "Spinach Quesadillas",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Wash and dry spinach. Put spinach and cheese on half of each tortilla. Fold over.",
+          "image" : "foldMelt",
+          "title" : "Fill and fold"
+        },
+        {
+          "description" : "Set out plates away from the stove.",
+          "image" : "toastMelt",
+          "parentAction" : "Toast in a skillet for about 2 minutes per side until melted. Slice into wedges and cool.",
+          "seconds" : 120,
+          "title" : "Toast each side"
+        }
+      ],
+      "tools" : "Skillet, spatula, knife"
+    },
+    {
+      "avoid" : [
+        "Sesame",
+        "Soy"
+      ],
+      "fact" : "Tofu starts out as soy milk.",
+      "id" : "tofuRice",
+      "ingredients" : [
+        {
+          "name" : "Firm tofu",
+          "quantity" : "10 oz"
+        },
+        {
+          "name" : "Carrot",
+          "quantity" : "1"
+        },
+        {
+          "name" : "Broccoli",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Steamed rice",
+          "quantity" : "2 cups"
+        },
+        {
+          "name" : "Olive oil",
+          "quantity" : "2 tsp"
+        },
+        {
+          "name" : "Water",
+          "quantity" : "3 tbsp"
+        },
+        {
+          "name" : "Sesame seeds",
+          "quantity" : "1 tsp"
+        }
+      ],
+      "meal" : "Dinner",
+      "minutes" : 20,
+      "name" : "Golden Tofu Bowls",
+      "protein" : true,
+      "steps" : [
+        {
+          "description" : "Rinse the veggies and pat tofu dry.",
+          "image" : "stepTofuRice1",
+          "parentAction" : "Cube tofu and cut vegetables into small pieces.",
+          "title" : "Get ready"
+        },
+        {
+          "description" : "Set out two bowls.",
+          "image" : "stepTofuRice2",
+          "parentAction" : "Brown tofu in oil. Stir in vegetables and water. Cover and cook until tender and hot throughout.",
+          "title" : "Brown the tofu"
+        },
+        {
+          "description" : "Wait for the bowls to cool before mixing.",
+          "image" : "stepTofuRice3",
+          "parentAction" : "Top rice with tofu, vegetables and sesame seeds and check the temperature.",
+          "title" : "Serve"
+        }
+      ],
+      "tools" : "Knife, skillet, spatula"
+    },
+    {
+      "avoid" : [
+
+      ],
+      "fact" : "A sweet potato is the storage root of its plant.",
+      "id" : "sweetBoat",
+      "ingredients" : [
+        {
+          "name" : "Small sweet potatoes",
+          "quantity" : "2"
+        },
+        {
+          "name" : "Cooked black beans",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Cooked corn",
+          "quantity" : "½ cup"
+        }
+      ],
+      "meal" : "Dinner",
+      "minutes" : 45,
+      "name" : "Sweet Potato Boats",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Scrub the potatoes under running water.",
+          "image" : "stepSweetBoat1",
+          "parentAction" : "Pierce with a fork. Bake on a tray at 400°F for about 40 minutes until soft.",
+          "seconds" : 2400,
+          "title" : "Scrub"
+        },
+        {
+          "description" : "Mix the beans and corn in a bowl.",
+          "image" : "stepSweetBoat2",
+          "parentAction" : "Split potatoes, add filling, heat until hot throughout and let cool before serving.",
+          "title" : "Load the boats"
+        }
+      ],
+      "tools" : "Fork, baking tray, oven mitts, knife"
+    },
+    {
+      "avoid" : [
+        "Milk"
+      ],
+      "fact" : "Cinnamon comes from the inner bark of a tree.",
+      "id" : "appleDip",
+      "ingredients" : [
+        {
+          "name" : "Red apple",
+          "quantity" : "1"
+        },
+        {
+          "name" : "Plain yogurt",
+          "quantity" : "½ cup"
+        },
+        {
+          "name" : "Cinnamon",
+          "quantity" : "¼ tsp"
+        }
+      ],
+      "meal" : "Snacks",
+      "minutes" : 5,
+      "name" : "Apple Dippers",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Stir cinnamon into yogurt and share between two cups.",
+          "image" : "stepAppleDip1",
+          "title" : "Mix the dip"
+        },
+        {
+          "description" : "Rinse the apple. Dip each slice into your cup.",
+          "image" : "stepAppleDip2",
+          "parentAction" : "Core the apple and cut into thin wedges.",
+          "title" : "Dip"
+        }
+      ],
+      "tools" : "Knife, small bowl, spoon"
+    },
+    {
+      "avoid" : [
+        "Sesame"
+      ],
+      "fact" : "Hummus gets its creamy texture from blended chickpeas.",
+      "id" : "cucumberCoins",
+      "ingredients" : [
+        {
+          "name" : "Cucumber",
+          "quantity" : "1"
+        },
+        {
+          "name" : "Hummus",
+          "quantity" : "⅓ cup"
+        },
+        {
+          "name" : "Carrot",
+          "quantity" : "1"
+        }
+      ],
+      "meal" : "Snacks",
+      "minutes" : 10,
+      "name" : "Crunchy Cucumber Coins",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Wash and dry the veggies.",
+          "image" : "prepCoins",
+          "parentAction" : "Slice cucumber into thick rounds and grate the carrot.",
+          "title" : "Prep the coins"
+        },
+        {
+          "description" : "Add a little hummus to each round. Sprinkle with carrot.",
+          "image" : "spreadCoins",
+          "title" : "Decorate"
+        }
+      ],
+      "tools" : "Knife, grater, spoon"
+    },
+    {
+      "avoid" : [
+        "Coconut",
+        "Peanuts"
+      ],
+      "fact" : "Peanuts grow underground.",
+      "id" : "oatBites",
+      "ingredients" : [
+        {
+          "name" : "Ready-to-eat toasted oats",
+          "quantity" : "½ cup"
+        },
+        {
+          "name" : "Smooth peanut butter",
+          "quantity" : "¼ cup"
+        },
+        {
+          "name" : "Maple syrup",
+          "quantity" : "1 tbsp"
+        },
+        {
+          "name" : "Shredded coconut",
+          "quantity" : "2 tbsp"
+        }
+      ],
+      "meal" : "Snacks",
+      "minutes" : 20,
+      "name" : "Coconut Oat Bites",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Mix the oats, peanut butter and syrup until sticky.",
+          "image" : "stepOatBites1",
+          "title" : "Mix"
+        },
+        {
+          "description" : "Roll into small bites. Coat in coconut and chill for 10 minutes.",
+          "image" : "stepOatBites2",
+          "seconds" : 600,
+          "title" : "Roll"
+        }
+      ],
+      "tools" : "Mixing bowl, spoon, plate"
+    },
+    {
+      "avoid" : [
+
+      ],
+      "fact" : "Each tiny thread of corn silk connects to a kernel.",
+      "id" : "cornSalsa",
+      "ingredients" : [
+        {
+          "name" : "Cooked corn",
+          "quantity" : "½ cup"
+        },
+        {
+          "name" : "Avocado",
+          "quantity" : "½"
+        },
+        {
+          "name" : "Tomato",
+          "quantity" : "1"
+        },
+        {
+          "name" : "Lime juice",
+          "quantity" : "1 tbsp"
+        },
+        {
+          "name" : "Corn tortilla chips",
+          "quantity" : "2 handfuls"
+        }
+      ],
+      "meal" : "Snacks",
+      "minutes" : 10,
+      "name" : "Corn + Avocado Scoops",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Rinse the tomato. Measure corn and lime into a bowl.",
+          "image" : "stepCornSalsa1",
+          "parentAction" : "Dice tomato and avocado, removing the pit.",
+          "title" : "Get ready"
+        },
+        {
+          "description" : "Fold the tomato and avocado into the corn. Scoop with chips.",
+          "image" : "stepCornSalsa2",
+          "title" : "Scoop"
+        }
+      ],
+      "tools" : "Knife, bowl, spoon"
+    },
+    {
+      "avoid" : [
+        "Milk"
+      ],
+      "fact" : "A raisin is a dried grape.",
+      "id" : "celeryBoats",
+      "ingredients" : [
+        {
+          "name" : "Celery stalks",
+          "quantity" : "2"
+        },
+        {
+          "name" : "Cream cheese",
+          "quantity" : "3 tbsp"
+        },
+        {
+          "name" : "Raisins",
+          "quantity" : "2 tbsp"
+        }
+      ],
+      "meal" : "Snacks",
+      "minutes" : 5,
+      "name" : "Ants on a Log",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Rinse the celery. Pat it dry.",
+          "image" : "stepCeleryBoats1",
+          "parentAction" : "Trim celery and cut each stalk into short sticks.",
+          "title" : "Make logs"
+        },
+        {
+          "description" : "Fill the grooves with cream cheese. Add a row of raisins.",
+          "image" : "stepCeleryBoats2",
+          "title" : "Line up the ants"
+        }
+      ],
+      "tools" : "Knife, spoon"
+    },
+    {
+      "avoid" : [
+        "Milk",
+        "Soy"
+      ],
+      "fact" : "Cocoa powder comes from cacao seeds.",
+      "id" : "cocoaCream",
+      "ingredients" : [
+        {
+          "name" : "Frozen banana slices",
+          "quantity" : "2 cups"
+        },
+        {
+          "name" : "Cocoa powder",
+          "quantity" : "2 tbsp"
+        },
+        {
+          "name" : "Milk",
+          "quantity" : "¼ cup"
+        },
+        {
+          "name" : "Dark chocolate chips",
+          "quantity" : "1 tbsp"
+        }
+      ],
+      "meal" : "Desserts",
+      "minutes" : 8,
+      "name" : "Chocolate Banana Scoops",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Measure the ingredients into separate cups.",
+          "image" : "stepCocoaCream1",
+          "parentAction" : "Process frozen banana, cocoa and milk until smooth. Unplug, remove blade and portion.",
+          "title" : "Blend"
+        },
+        {
+          "description" : "Sprinkle the chocolate chips over both bowls.",
+          "image" : "stepCocoaCream2",
+          "title" : "Top"
+        }
+      ],
+      "tools" : "Food processor, scoop"
+    },
+    {
+      "avoid" : [
+        "Milk"
+      ],
+      "fact" : "Small ice crystals make frozen yogurt feel smooth.",
+      "id" : "berryBark",
+      "ingredients" : [
+        {
+          "name" : "Plain yogurt",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Strawberries",
+          "quantity" : "½ cup"
+        },
+        {
+          "name" : "Blueberries",
+          "quantity" : "¼ cup"
+        }
+      ],
+      "meal" : "Desserts",
+      "minutes" : 190,
+      "name" : "Frozen Berry Yogurt Bark",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Rinse the fruit. Spread yogurt on a small lined tray.",
+          "image" : "stepBerryBark1",
+          "parentAction" : "Slice strawberries and halve blueberries.",
+          "title" : "Spread"
+        },
+        {
+          "description" : "Scatter berries on top. Freeze for about 3 hours until firm.",
+          "image" : "stepBerryBark2",
+          "seconds" : 10800,
+          "title" : "Freeze"
+        },
+        {
+          "description" : "Let pieces soften a little before eating.",
+          "image" : "stepBerryBark3",
+          "parentAction" : "Break the sheet into small pieces.",
+          "title" : "Break"
+        }
+      ],
+      "tools" : "Tray, parchment, knife, spoon"
+    },
+    {
+      "avoid" : [
+        "Milk"
+      ],
+      "fact" : "Different apple varieties soften at different speeds.",
+      "id" : "appleCrisp",
+      "ingredients" : [
+        {
+          "name" : "Apples",
+          "quantity" : "2"
+        },
+        {
+          "name" : "Rolled oats",
+          "quantity" : "½ cup"
+        },
+        {
+          "name" : "Soft butter",
+          "quantity" : "2 tbsp"
+        },
+        {
+          "name" : "Cinnamon",
+          "quantity" : "½ tsp"
+        }
+      ],
+      "meal" : "Desserts",
+      "minutes" : 35,
+      "name" : "Warm Apple Crumble",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Wash apples. Rub oats, butter and cinnamon together with clean fingers.",
+          "image" : "stepAppleCrisp1",
+          "parentAction" : "Heat oven to 375°F. Core and dice apples into a baking dish.",
+          "title" : "Make crumbs"
+        },
+        {
+          "description" : "Scatter the crumbs over the apples before baking.",
+          "image" : "stepAppleCrisp2",
+          "parentAction" : "Bake about 25 minutes until soft and golden. Cool before serving.",
+          "seconds" : 1500,
+          "title" : "Bake"
+        }
+      ],
+      "tools" : "Knife, small baking dish, oven mitts"
+    },
+    {
+      "avoid" : [
+        "Coconut"
+      ],
+      "fact" : "Chia seeds form a gel when they soak up liquid.",
+      "id" : "mangoChia",
+      "ingredients" : [
+        {
+          "name" : "Coconut milk",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Chia seeds",
+          "quantity" : "3 tbsp"
+        },
+        {
+          "name" : "Mango",
+          "quantity" : "1"
+        }
+      ],
+      "meal" : "Desserts",
+      "minutes" : 130,
+      "name" : "Mango Chia Cups",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Whisk chia into coconut milk. Stir again after 5 minutes. Chill for at least 2 hours until fully soaked and thick.",
+          "image" : "stepMangoChia1",
+          "seconds" : 7200,
+          "title" : "Soak"
+        },
+        {
+          "description" : "Spoon pudding into two cups. Add mango cubes.",
+          "image" : "stepMangoChia2",
+          "parentAction" : "Peel and dice the mango, discarding the pit.",
+          "title" : "Add sunshine"
+        }
+      ],
+      "tools" : "Bowl, whisk, two cups, knife"
+    },
+    {
+      "avoid" : [
+        "Milk"
+      ],
+      "fact" : "Blending traps tiny bubbles that make your drink frothy.",
+      "id" : "pinkShake",
+      "ingredients" : [
+        {
+          "name" : "Strawberries",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Banana",
+          "quantity" : "1"
+        },
+        {
+          "name" : "Cold milk",
+          "quantity" : "1 cup"
+        }
+      ],
+      "meal" : "Drinks",
+      "minutes" : 5,
+      "name" : "Strawberry Banana Smoothie",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Rinse strawberries. Peel and break the banana into pieces.",
+          "image" : "fillBlender",
+          "parentAction" : "Hull berries and put the fruit and milk into the blender.",
+          "title" : "Get ready"
+        },
+        {
+          "description" : "Set out two glasses.",
+          "image" : "pourShake",
+          "parentAction" : "Secure the lid, blend until smooth, unplug and pour.",
+          "title" : "Blend"
+        }
+      ],
+      "tools" : "Blender, knife, glasses"
+    },
+    {
+      "avoid" : [
+
+      ],
+      "fact" : "Gently pressing mint leaves releases fragrant oils.",
+      "id" : "mintWater",
+      "ingredients" : [
+        {
+          "name" : "Cucumber",
+          "quantity" : "¼"
+        },
+        {
+          "name" : "Lime",
+          "quantity" : "½"
+        },
+        {
+          "name" : "Mint leaves",
+          "quantity" : "6"
+        },
+        {
+          "name" : "Cold water",
+          "quantity" : "2 cups"
+        }
+      ],
+      "meal" : "Drinks",
+      "minutes" : 15,
+      "name" : "Cucumber Lime Cooler",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Rinse cucumber, lime and mint.",
+          "image" : "stepMintWater1",
+          "parentAction" : "Slice cucumber and lime into thin rounds.",
+          "title" : "Rinse"
+        },
+        {
+          "description" : "Press mint with a spoon. Stir everything into water and chill for 10 minutes.",
+          "image" : "stepMintWater2",
+          "seconds" : 600,
+          "title" : "Infuse"
+        }
+      ],
+      "tools" : "Knife, pitcher, spoon"
+    },
+    {
+      "avoid" : [
+
+      ],
+      "fact" : "Mangoes have one large, flat pit inside.",
+      "id" : "sunshine",
+      "ingredients" : [
+        {
+          "name" : "Mango",
+          "quantity" : "1"
+        },
+        {
+          "name" : "Orange juice",
+          "quantity" : "1 cup"
+        },
+        {
+          "name" : "Cold water",
+          "quantity" : "½ cup"
+        }
+      ],
+      "meal" : "Drinks",
+      "minutes" : 8,
+      "name" : "Mango Orange Sunshine",
+      "protein" : false,
+      "steps" : [
+        {
+          "description" : "Measure the juice and water in a jug.",
+          "image" : "stepSunshine1",
+          "parentAction" : "Peel the mango, remove the pit and cube the fruit.",
+          "title" : "Measure"
+        },
+        {
+          "description" : "Set out two glasses.",
+          "image" : "stepSunshine2",
+          "parentAction" : "Add everything to the blender, secure lid, blend until smooth, unplug and serve.",
+          "title" : "Mix"
+        }
+      ],
+      "tools" : "Blender, knife, glasses"
+    }
+  ],
+  "exclusions" : [
+    "Milk",
+    "Eggs",
+    "Wheat",
+    "Fish",
+    "Peanuts",
+    "Tree nuts",
+    "Soy",
+    "Sesame",
+    "Shellfish",
+    "Coconut"
+  ],
+  "pantry" : [
+    {
+      "id" : "tomato",
+      "name" : "Vine Tomatoes"
+    },
+    {
+      "id" : "egg",
+      "name" : "Brown Eggs"
+    },
+    {
+      "id" : "broccoli",
+      "name" : "Broccoli"
+    },
+    {
+      "id" : "carrot",
+      "name" : "Carrots"
+    },
+    {
+      "id" : "chicken",
+      "name" : "Cooked Chicken"
+    },
+    {
+      "id" : "avocado",
+      "name" : "Avocado"
+    },
+    {
+      "id" : "pasta",
+      "name" : "Pasta"
+    },
+    {
+      "id" : "parmesan",
+      "name" : "Parmesan"
+    },
+    {
+      "id" : "corn",
+      "name" : "Corn"
+    },
+    {
+      "id" : "spinach",
+      "name" : "Spinach"
+    },
+    {
+      "id" : "strawberry",
+      "name" : "Strawberries"
+    },
+    {
+      "id" : "potato",
+      "name" : "Potatoes"
+    },
+    {
+      "id" : "bread",
+      "name" : "Rye Bread"
+    },
+    {
+      "id" : "cucumber",
+      "name" : "Cucumber"
+    },
+    {
+      "id" : "banana",
+      "name" : "Banana"
+    },
+    {
+      "id" : "apple",
+      "name" : "Apple"
+    },
+    {
+      "id" : "blueberry",
+      "name" : "Blueberries"
+    },
+    {
+      "id" : "oats",
+      "name" : "Rolled Oats"
+    },
+    {
+      "id" : "tofu",
+      "name" : "Tofu"
+    },
+    {
+      "id" : "beans",
+      "name" : "Black Beans"
+    },
+    {
+      "id" : "salmon",
+      "name" : "Salmon"
+    },
+    {
+      "id" : "rice",
+      "name" : "Rice"
+    },
+    {
+      "id" : "tortilla",
+      "name" : "Tortillas"
+    },
+    {
+      "id" : "plainYogurt",
+      "name" : "Plain Yogurt"
+    },
+    {
+      "id" : "peas",
+      "name" : "Peas"
+    },
+    {
+      "id" : "celery",
+      "name" : "Celery"
+    },
+    {
+      "id" : "orange",
+      "name" : "Orange"
+    },
+    {
+      "id" : "lime",
+      "name" : "Lime"
+    },
+    {
+      "id" : "milk",
+      "name" : "Milk"
+    },
+    {
+      "id" : "mango",
+      "name" : "Mango"
+    },
+    {
+      "id" : "lemon",
+      "name" : "Lemon"
+    },
+    {
+      "id" : "sweetPotato",
+      "name" : "Sweet Potato"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+name: murphy
+services:
+  api:
+    image: ${MURPHY_IMAGE:?Set MURPHY_IMAGE}
+    env_file:
+      - path: ${MURPHY_STATE_DIR:-.}/optional.env
+        required: false
+      - path: ./server.env
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      TRUST_GATEWAY: 'true'
+      RECIPE_VIDEO_LOCAL_FILE: /home/node/recipe-videos.json
+      MALLOC_ARENA_MAX: "2"
+    command: ["node", "--max-old-space-size=96", "--max-semi-space-size=2", "--optimize-for-size", "dist/index.js"]
+    healthcheck:
+      # Avoid starting another Node runtime for each probe on the shared host.
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/3001
+          printf 'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          grep -q '^HTTP/1.1 200 ' <&3
+      interval: 15s
+      timeout: 4s
+      start_period: 10s
+      retries: 3
+    volumes:
+      - video-config:/home/node
+    restart: unless-stopped
+    mem_limit: 320m
+    memswap_limit: 320m
+    oom_score_adj: 800
+    cpus: 1
+    init: true
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      options: {max-size: 10m, max-file: "2"}
+  gateway:
+    image: caddy:2-alpine
+    environment:
+      GOMEMLIMIT: 20MiB
+      GOMAXPROCS: "1"
+    ports: ["127.0.0.1:18081:8080"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./web:/srv/web:ro
+    restart: unless-stopped
+    mem_limit: 32m
+    memswap_limit: 32m
+    oom_score_adj: 700
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  video-config:

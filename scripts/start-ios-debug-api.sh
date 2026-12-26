@@ -6,6 +6,16 @@ if [ "${CONFIGURATION:-Debug}" != "Debug" ]; then
   exit 0
 fi
 
+# Avoid a second server racing launchd during automatic recovery.
+if launchctl print "gui/$(id -u)/app.murphycookbook.debug-api" >/dev/null 2>&1; then
+  for attempt in $(seq 1 20); do
+    if /bin/sh "$SRCROOT/../../scripts/ios-api-agent.sh" status >/dev/null 2>&1; then exit 0; fi
+    sleep 1
+  done
+  echo "warning: Murphy API is managed by launchd but failed its health check"
+  exit 0
+fi
+
 if /usr/bin/nc -z 127.0.0.1 3001 >/dev/null 2>&1; then
   exit 0
 fi

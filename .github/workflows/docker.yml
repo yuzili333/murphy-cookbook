@@ -1,0 +1,98 @@
+name: Murphy Docker
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Deploy the verified image to the Chengdu host
+        type: boolean
+        default: false
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: murphy-release
+  cancel-in-progress: false
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile && pnpm harness:verify
+      - name: Package Linux images off host
+        run: |
+          docker build --platform linux/amd64 -t "murphy-api:$GITHUB_SHA" .
+          docker pull --platform linux/amd64 caddy:2-alpine
+          docker save "murphy-api:$GITHUB_SHA" caddy:2-alpine | gzip > images.tgz
+          mkdir deploy/web
+          cp -R apps/frontend/dist/{index.html,sw.js,assets,brand} deploy/web/
+          tar -czf web.tgz -C deploy web
+          sha256sum images.tgz web.tgz > SHA256SUMS
+      - name: Exercise the production gateway without calling a model
+        run: |
+          cd deploy
+          node --test runtime-env.test.mjs
+          export MURPHY_IMAGE="murphy-api:$GITHUB_SHA"
+          trap 'docker compose down' EXIT
+          SILICONFLOW_API_KEY=test-disabled SILICONFLOW_QWEN_MODEL=test-model node runtime-env.mjs server.env
+          bash release.sh "$MURPHY_IMAGE"
+          node check.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: murphy-${{ github.sha }}
+          path: |
+            images.tgz
+            web.tgz
+            SHA256SUMS
+            deploy/compose.yaml
+            deploy/Caddyfile
+            deploy/release.sh
+            deploy/runtime-env.mjs
+          retention-days: 14
+  deploy:
+    needs: image
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: murphy-${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare private container configuration
+        env:
+          SILICONFLOW_API_KEY: ${{ secrets.SILICONFLOW_API_KEY }}
+          SILICONFLOW_QWEN_MODEL: ${{ secrets.SILICONFLOW_QWEN_MODEL }}
+        run: node deploy/runtime-env.mjs "$RUNNER_TEMP/server.env"
+      - name: Publish with pinned host key
+        env:
+          KEY: ${{ secrets.MURPHY_DEPLOY_KEY }}
+          KNOWN: ${{ secrets.MURPHY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.MURPHY_DEPLOY_TARGET }}
+        run: |
+          set -euo pipefail
+          trap 'unlink "$RUNNER_TEMP/server.env"' EXIT
+          install -d -m 700 ~/.ssh
+          umask 077
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          release="/opt/murphy/releases/$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$HOST" "umask 077 && mkdir -m 700 '$release'"
+          scp -o StrictHostKeyChecking=yes images.tgz web.tgz SHA256SUMS deploy/{release.sh,Caddyfile,compose.yaml} "$HOST:$release/"
+          ssh -o StrictHostKeyChecking=yes "$HOST" "cd '$release' && bash release.sh --preflight && sha256sum -c SHA256SUMS && tar -xzf web.tgz && chmod -R u=rwX,go=rX web && docker load -i images.tgz && bash release.sh --preflight"
+          ssh -o StrictHostKeyChecking=yes "$HOST" "
+            set -eu
+            cd '$release'
+            umask 077
+            trap 'unlink server.env' EXIT
+            cat >server.env
+            MURPHY_STATE_DIR=/opt/murphy bash release.sh murphy-api:$GITHUB_SHA
+            trap - EXIT
+          " < "$RUNNER_TEMP/server.env"
